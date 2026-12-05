@@ -18,8 +18,9 @@
             <div class="d-flex flex-wrap gap-3 mt-4">
                 {% if blog_index %}<a class="btn btn-club" href="{% pageurl blog_index %}">{% translate "Visita el blog" %}</a>{% endif %}
                 {% if page.hero_cta_text and page.hero_cta_url %}
-                <a class="btn btn-outline-light" href="{{ page.hero_cta_url }}">{{ page.hero_cta_text }}</a>
-                {% else %}<a class="btn btn-outline-light" href="#radioclub">{% translate "Conoce el radioclub" %}</a>{% endif %}
+                <a class="btn btn-light fw-bold d-inline-flex align-items-center px-4" href="{{ page.hero_cta_url }}">{{ page.hero_cta_text }}</a>
+                {% else %}<a class="btn btn-light fw-bold d-inline-flex align-items-center px-4" href="#radioclub">{% translate "Conoce el radioclub" %}</a>{% endif %}
+                <a class="btn btn-club" href="{% url 'membership_apply' %}">{% translate "Hazte socio" %}</a>
             </div>
         </div>
     </div>
@@ -37,7 +38,6 @@
 
         </div>
     </div>
-    <div class="d-flex justify-content-center mt-4"><a class="btn btn-club" href="{% url 'membership_apply' %}">{% translate "Hazte socio" %}</a></div>
 </section>
 {% if services_index or callsigns_index %}
 <section class="container pb-5" aria-label="Explora el radioclub"><div class="row g-4">
