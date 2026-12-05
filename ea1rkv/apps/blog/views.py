@@ -9,12 +9,14 @@ from django.views.decorators.csrf import csrf_protect
 
 from .forms import CommentForm
 from .models import BlogComment
+from .spam import maybe_purge_spam, spam_reason
 
 
 @csrf_protect
 def serve_blog(request, page):
     if request.method not in ("GET", "HEAD", "POST"):
         return HttpResponseNotAllowed(["GET", "HEAD", "POST"])
+    maybe_purge_spam()
     with override(page.locale.language_code):
         context = page.get_context(request)
         status = 200
@@ -35,7 +37,11 @@ def serve_blog(request, page):
                     form.add_error(None, _("Espera un minuto antes de enviar otro comentario."))
                     status = 429
                 else:
-                    BlogComment.objects.create(page=page, name=form.cleaned_data["name"], text=form.cleaned_data["text"])
+                    reason = spam_reason(form.cleaned_data["text"])
+                    BlogComment.objects.create(
+                        page=page, name=form.cleaned_data["name"], text=form.cleaned_data["text"],
+                        status="spam" if reason else "pending", spam_reason=reason,
+                    )
                     messages.success(request, _("Comentario recibido. Aparecerá cuando lo apruebe un administrador."))
                     return redirect(page.get_url(request) + "#comments")
             else:

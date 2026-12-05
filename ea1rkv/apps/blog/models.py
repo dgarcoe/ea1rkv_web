@@ -195,10 +195,21 @@ class BlogComment(models.Model):
     text = models.TextField("Comentario", max_length=3000)
     created_at = models.DateTimeField("Fecha", auto_now_add=True)
     status = models.CharField("Estado", max_length=10, default="pending", choices=[
-        ("pending", "Pendiente"), ("approved", "Aprobado"), ("rejected", "Rechazado")
+        ("pending", "Pendiente"), ("approved", "Aprobado"), ("rejected", "Rechazado"), ("spam", "Spam")
     ], db_index=True)
+    spam_since = models.DateTimeField("Marcado como spam", null=True, blank=True, db_index=True)
+    spam_reason = models.CharField("Motivo del filtro", max_length=200, blank=True)
     panels = [FieldPanel("page", read_only=True), FieldPanel("name", read_only=True),
-              FieldPanel("text", read_only=True), FieldPanel("status")]
+              FieldPanel("text", read_only=True), FieldPanel("spam_reason", read_only=True), FieldPanel("status")]
+
+    def save(self, *args, **kwargs):
+        if self.status == "spam" and self.spam_since is None:
+            self.spam_since = timezone.now()
+        elif self.status != "spam":
+            self.spam_since = None
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"spam_since"}
+        super().save(*args, **kwargs)
 
     class Meta:
         ordering = ["-created_at"]
