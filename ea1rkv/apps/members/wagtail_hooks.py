@@ -47,8 +47,8 @@ class MembershipApplicationViewSet(SnippetViewSet):
     menu_label = "Consultas para asociarse"
     menu_name = "membership_applications"
     add_to_admin_menu = True
-    list_display = ["full_name", "created_at", "status", "notification_status"]
-    list_filter = ["status", "notification_status"]
+    list_display = ["full_name", "created_at", "email_verification", "status", "notification_status"]
+    list_filter = ["email_verification", "status", "notification_status"]
     search_fields = ["full_name", "email", "callsign"]
     inspect_view_enabled = True
     add_view_enabled = False

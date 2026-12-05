@@ -1,15 +1,28 @@
-# Consultas para asociarse
+# Solicitudes de socios con confirmación de correo
 
-Página pública: `/hazte-socio/`, enlazada desde la presentación del radioclub y el pie de página como «Hazte socio». No aparece como otra sección de la barra superior.
+Acceso público: `/hazte-socio/`, botón en la barra superior, presentación de la portada y pie de página. Recoge nombre, correo, dirección, teléfono y DNI/NIE obligatorios; indicativo y mensaje opcionales. Incluye dos autorizaciones independientes, opcionales y desmarcadas: imagen en fotografías/vídeos y nombre/indicativo en listados y publicaciones. Se guarda la decisión de cada casilla y el texto mostrado, junto con el aviso de privacidad.
 
-Sólo solicita nombre y correo obligatorios, indicativo y mensaje opcionales, y confirmar que se ha leído la información de privacidad. No solicita DNI, domicilio, fecha de nacimiento ni autorizaciones de imagen. Es una consulta inicial: el club explica cuotas y condiciones y tramita el alta posteriormente.
+## Doble confirmación
 
-En el menú lateral del administrador, **Consultas para asociarse**, los superusuarios activos pueden leer las consultas, añadir notas y marcar Pendiente, Contactado o Cerrado. No se crean cuentas ni se publican datos personales.
+1. La persona envía el formulario y se guarda como Pendiente de confirmar.
+2. Recibe un correo con un enlace firmado y único que caduca en 48 horas. No incluye DNI, dirección ni el contenido de la solicitud.
+3. El enlace abre una pantalla donde debe pulsar Confirmar correo. Abrir la URL no modifica datos: así los escáneres automáticos del correo no confirman solicitudes.
+4. Se registra la fecha de confirmación y se avisa al club, si hay destinatario configurado. No se crea una cuenta ni se admite automáticamente al socio.
 
-En **Configuración → Información para nuevos socios** se configura el correo de avisos y el texto de privacidad. El destinatario vacío desactiva avisos, pero las consultas siempre se guardan. Revisa y adapta el texto de privacidad a la gestión real del club antes de activar el formulario.
+El enlace no permite cambiar los datos. Tras confirmar no vuelve a generar avisos. Reenviar el formulario con los mismos datos dentro de 24 horas reutiliza la solicitud pendiente y genera otro enlace, invalidando el anterior. Fuera de ese plazo se crea una solicitud nueva. Se limita a un correo por dirección cada cinco minutos y se mantiene el límite por origen del formulario. Si no recibe el mensaje, debe comprobar spam y volver a enviar el formulario respetando ese intervalo.
 
-Configura en `.env` el SMTP del club: EMAIL_BACKEND, EMAIL_HOST, EMAIL_PORT, EMAIL_USE_TLS, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD y DEFAULT_FROM_EMAIL. Recrea web tras cambiar el entorno. Usa WAGTAILADMIN_BASE_URL=https://ea1rkv.com para el enlace del aviso. El correo contiene sólo referencia y enlace al administrador. No se envían correos automáticos al solicitante. El estado sent significa que el backend aceptó el mensaje, no garantiza recepción; failed indica fallo y not_configured que falta destinatario. Con backend de consola se escribe en logs y no se envía por SMTP.
+## Administración y configuración
 
-Las consultas se conservan aunque falle el email. No hay reintentos automáticos; se pueden consultar siempre en el administrador. Incluye CSRF, honeypot, límite de frecuencia y prevención de consultas idénticas desde el mismo correo durante 24 horas. No almacena la IP. Los datos se incluyen en las copias de seguridad de la base de datos. El administrador puede eliminarlos cuando termine el seguimiento.
+Menú lateral **Consultas para asociarse**: sólo superusuarios activos. Muestra la verificación del correo, fecha, notas, estado de seguimiento y estado de los avisos. Las solicitudes anteriores aparecen como Anterior: sin verificar; no se les atribuye confirmación retroactiva ni se envían correos al migrar.
 
-Despliega con git pull --ff-only y docker compose usando tus ficheros habituales con up -d --build. Las migraciones y traducciones se aplican en el flujo de producción existente.
+**Configuración → Información para nuevos socios**: destinatario del aviso interno y texto de protección de datos. La migración actualiza el texto configurado al facilitado por el club el 05/12/2026, en gallego. Las solicitudes anteriores conservan sus propios textos históricos. Las dos autorizaciones y el resto de la interfaz tienen traducciones en español, gallego e inglés; el aviso de privacidad editable se presenta tal como se ha configurado.
+
+Configura SMTP real en `.env`: EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend, EMAIL_HOST, EMAIL_PORT, EMAIL_USE_TLS, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD y DEFAULT_FROM_EMAIL. Usa WAGTAILADMIN_BASE_URL=https://ea1rkv.com para los enlaces de confirmación y administración. Recrea web tras cambiar el entorno. Con backend de consola no se envía correo real: se escribe en logs. El destinatario vacío sólo desactiva avisos internos; los correos de confirmación al solicitante siguen siendo necesarios.
+
+Si falla el correo de confirmación, se conserva la solicitud sin verificar y se muestra un error que invita a reintentarlo. Si falla el aviso interno después de confirmar, la confirmación se conserva y el administrador puede consultar la solicitud. No hay reintentos automáticos de avisos internos. El estado sent significa que el backend aceptó el mensaje, no garantiza entrega en bandeja.
+
+Incluye CSRF, honeypot, enlaces firmados con caducidad y comprobación de token. No almacena la IP. Las solicitudes son privadas, no se incorporan al directorio público. Los datos forman parte de las copias de seguridad de la base de datos. Los administradores pueden eliminar las solicitudes que ya no deban conservarse.
+
+## Despliegue
+
+Actualiza con git pull --ff-only y reconstruye usando tus mismos ficheros Compose con up -d --build. Las migraciones y traducciones se aplican en el flujo de producción existente. No hacen falta nuevos servicios ni cambios en nginx. Para comprobar el circuito completo, envía una solicitud con un correo propio, verifica que llega la confirmación y que el aviso al club sólo sale después de confirmarla.

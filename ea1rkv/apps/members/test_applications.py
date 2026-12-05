@@ -1,6 +1,8 @@
 from datetime import date
 from io import StringIO
 from unittest.mock import patch
+from urllib.parse import urlsplit
+import time
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -9,7 +11,7 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from wagtail.models import Site
 
-from .applications import MembershipApplication, MembershipSettings
+from .applications import MembershipApplication, MembershipSettings, IMAGE_CONSENT
 from .application_forms import MembershipApplicationForm
 
 
@@ -19,6 +21,7 @@ class MembershipTests(TestCase):
         call_command("setup_radioclub", stdout=StringIO())
         self.url = reverse("membership_apply")
         self.data = dict(full_name="Persona de prueba", callsign="", email="test@example.com",
+                         address="Rúa de proba 1, Vigo", phone="600000000", identity_number="12345678Z",
                          message="Me gustaría conocer las cuotas", privacy_accepted="on")
 
     def test_page_and_submit_optional_consents(self):
@@ -26,6 +29,9 @@ class MembershipTests(TestCase):
         self.assertEqual(self.client.post(self.url, self.data).status_code, 302)
         row = MembershipApplication.objects.get()
         self.assertEqual(row.status, "pending")
+        self.assertEqual(row.email_verification, "pending")
+        self.assertFalse(row.image_consent)
+        self.assertFalse(row.directory_consent)
         self.assertTrue(row.privacy_snapshot)
         self.assertEqual(row.notification_status, "not_configured")
         self.assertContains(self.client.get(reverse("membership_thanks")), "Solicitud recibida")
@@ -41,10 +47,12 @@ class MembershipTests(TestCase):
         self.assertContains(self.client.get("/en/hazte-socio/"), "Join the club")
         self.assertContains(self.client.get(self.url), '/gl/hazte-socio/')
 
-    def test_form_has_only_contact_fields(self):
+    def test_form_fields_and_required_details(self):
         form = MembershipApplicationForm()
-        self.assertEqual(set(form.fields), {"full_name", "email", "callsign", "message", "privacy_accepted", "website"})
+        self.assertEqual(set(form.fields), {"full_name", "email", "callsign", "message", "privacy_accepted", "website", "address", "phone", "identity_number", "image_consent", "directory_consent"})
         self.assertTrue(MembershipApplicationForm({**self.data, "message": "", "callsign": ""}).is_valid())
+        for field in ("address", "phone", "identity_number"):
+            self.assertFalse(MembershipApplicationForm({**self.data, field: ""}).is_valid())
 
     def test_honeypot_rate_limit_and_duplicates(self):
         self.client.post(self.url, {**self.data, "website": "bot"})
@@ -63,8 +71,12 @@ class MembershipTests(TestCase):
     def test_failed_email_preserves_request(self):
         self.configure_email()
         with patch("ea1rkv.apps.members.application_views.EmailMessage.send", side_effect=OSError("smtp failure")):
-            self.assertEqual(self.client.post(self.url, self.data).status_code, 302)
-        self.assertEqual(MembershipApplication.objects.get().notification_status, "failed")
+            self.assertEqual(self.client.post(self.url, self.data).status_code, 503)
+        self.assertEqual(MembershipApplication.objects.get().confirmation_status, "failed")
+        self.assertEqual(MembershipApplication.objects.get().email_verification, "pending")
+        cache.clear()
+        self.assertEqual(self.client.post(self.url, self.data).status_code, 302)
+        self.assertEqual(MembershipApplication.objects.count(), 1)
 
     def test_email_has_link_but_no_personal_details(self):
         from django.core import mail
@@ -72,7 +84,57 @@ class MembershipTests(TestCase):
         self.client.post(self.url, self.data)
         self.assertEqual(len(mail.outbox), 1)
         self.assertNotIn(self.data["full_name"], mail.outbox[0].body)
-        self.assertIn("/admin/", mail.outbox[0].body)
+        self.assertNotIn(self.data["identity_number"], mail.outbox[0].body)
+        self.assertEqual(mail.outbox[0].to, [self.data["email"]])
+        url = urlsplit(mail.outbox[0].body.splitlines()[-1]).path
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertEqual(MembershipApplication.objects.get().email_verification, "pending")
+        self.assertEqual(Client(enforce_csrf_checks=True).post(url).status_code, 403)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.post(url).status_code, 200)
+        row = MembershipApplication.objects.get()
+        self.assertEqual(row.email_verification, "confirmed")
+        self.assertIsNotNone(row.email_confirmed_at)
+        self.assertEqual(mail.outbox[1].to, ["club@example.com"])
+        self.assertIn("/admin/", mail.outbox[1].body)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(url)
+        self.assertEqual(len(mail.outbox), 2)
+
+    def confirmation_url(self):
+        from django.core import mail
+        return urlsplit(mail.outbox[-1].body.splitlines()[-1]).path
+
+    def test_expired_tampered_and_replaced_tokens(self):
+        self.client.post(self.url, self.data)
+        url = self.confirmation_url()
+        self.assertEqual(self.client.post(url.rstrip("/")+"x/").status_code, 400)
+        with patch("django.core.signing.time.time", return_value=time.time()+49*3600):
+            self.assertEqual(self.client.post(url).status_code, 400)
+        cache.clear()
+        self.client.post(self.url, self.data)
+        new_url = self.confirmation_url()
+        self.assertNotEqual(url, new_url)
+        self.assertEqual(self.client.post(url).status_code, 400)
+        self.assertEqual(self.client.post(new_url).status_code, 200)
+
+    def test_email_throttle_across_ips_and_consent_snapshot(self):
+        self.client.post(self.url, {**self.data, "image_consent": "on"})
+        row = MembershipApplication.objects.get()
+        self.assertTrue(row.image_consent)
+        self.assertFalse(row.directory_consent)
+        self.assertIn(str(IMAGE_CONSENT), row.authorizations_snapshot)
+        self.assertEqual(self.client.post(self.url, self.data, REMOTE_ADDR="192.0.2.2").status_code, 429)
+
+    def test_club_email_failure_does_not_undo_confirmation(self):
+        self.configure_email()
+        self.client.post(self.url, self.data)
+        with patch("ea1rkv.apps.members.application_views.EmailMessage.send", side_effect=OSError()):
+            with self.captureOnCommitCallbacks(execute=True):
+                self.client.post(self.confirmation_url())
+        row = MembershipApplication.objects.get()
+        self.assertEqual(row.email_verification, "confirmed")
+        self.assertEqual(row.notification_status, "failed")
 
     def test_admin_permissions(self):
         self.client.post(self.url, self.data)

@@ -6,7 +6,7 @@
     <p class="eyebrow">EA1RKV · Vigo — Val Miñor</p>
     <h1>{% translate "Hazte socio" %}</h1>
     <p class="lead">{% translate "Comparte tu afición por la radio con nosotros. No necesitas tener indicativo para solicitar el alta." %}</p>
-    <p>{% translate "Déjanos tus datos de contacto y te explicaremos las cuotas, los servicios y cómo asociarte." %}</p>
+    <p>{% translate "Completa tu solicitud. Te enviaremos un correo para confirmar tu dirección antes de avisar al club. La confirmación del correo no implica la admisión automática." %}</p>
     {% if form.errors %}<div class="alert alert-danger" role="alert"><strong>{% translate "Revisa los campos indicados antes de enviar." %}</strong>{{ form.non_field_errors }}</div>{% endif %}
     <form method="post">
         {% csrf_token %}{{ form.website }}
@@ -25,9 +25,10 @@
         </section>
         <fieldset class="my-4">
             <legend>{% translate "Privacidad" %}</legend>
+            <p>{% translate "Las autorizaciones de imagen y publicación del nombre son opcionales. Puedes dejarlas sin marcar." %}</p>
             {% for field in consent_fields %}<div class="form-check mb-3">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>{{ field.errors }}</div>{% endfor %}
         </fieldset>
-        <button class="btn btn-club" type="submit">{% translate "Pedir información" %}</button>
+        <button class="btn btn-club" type="submit">{% translate "Enviar solicitud" %}</button>
         <p class="mt-3 small">{% translate "¿Necesitas ayuda?" %} <a href="mailto:ea1rkv@ea1rkv.com">ea1rkv@ea1rkv.com</a></p>
     </form>
 </section>

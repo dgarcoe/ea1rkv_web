@@ -3,6 +3,52 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 
+msgid "Completa tu solicitud. Te enviaremos un correo para confirmar tu dirección antes de avisar al club. La confirmación del correo no implica la admisión automática."
+msgstr "Complete your application. We will email you to verify your address before notifying the club. Email verification does not mean automatic admission."
+
+msgid "Confirma tu correo para EA1RKV"
+msgstr "Confirm your email for EA1RKV"
+
+msgid "Has enviado una solicitud al radioclub. Abre este enlace y pulsa Confirmar correo. Caduca en 48 horas. Si no has enviado la solicitud, ignora este mensaje."
+msgstr "You submitted an application to the radio club. Open this link and click Confirm email. It expires in 48 hours. If you did not submit the application, ignore this message."
+
+msgid "Espera cinco minutos antes de volver a solicitar el correo de confirmación."
+msgstr "Wait five minutes before requesting another confirmation email."
+
+msgid "Hemos guardado la solicitud, pero no se ha podido enviar la confirmación. Inténtalo de nuevo en cinco minutos o contacta con el club."
+msgstr "Your application was saved, but we could not send the confirmation. Try again in five minutes or contact the club."
+
+msgid "Revisa tu correo y la carpeta de spam. Abre el enlace y pulsa Confirmar correo para completar el envío. El enlace caduca en 48 horas."
+msgstr "Check your email and spam folder. Open the link and click Confirm email to complete your submission. The link expires in 48 hours."
+
+msgid "Si el enlace caduca o no recibes el mensaje, vuelve a enviar el formulario para solicitar otro correo. Espera al menos cinco minutos entre intentos."
+msgstr "If the link expires or you do not receive the message, resubmit the form to request another email. Wait at least five minutes between attempts."
+
+msgid "Confirmar correo"
+msgstr "Confirm email"
+
+msgid "Enlace no válido o caducado"
+msgstr "Invalid or expired link"
+
+msgid "Vuelve a enviar el formulario para recibir un nuevo enlace de confirmación."
+msgstr "Resubmit the form to receive a new confirmation link."
+
+msgid "Correo confirmado"
+msgstr "Email confirmed"
+
+msgid "Tu solicitud está pendiente de revisión por el club. Confirmar el correo no supone el alta como socio."
+msgstr "Your application is awaiting review by the club. Confirming your email does not register you as a member."
+
+msgid "Pulsa el botón para confirmar tu dirección de correo y enviar tu solicitud al club."
+msgstr "Click the button to confirm your email address and submit your application to the club."
+
+msgid "Autorizo a publicación da miña imaxe en fotografías e vídeos das actividades da asociación, na súa web e nas súas redes sociais."
+msgstr "I authorise publication of my image in photographs and videos of the association's activities on its website and social media."
+
+msgid "Autorizo que o meu nome e indicativo figuren nas listaxes e publicacións da asociación."
+msgstr "I authorise inclusion of my name and callsign in the association's lists and publications."
+
+
 msgid "Mensaje (opcional)"
 msgstr "Message (optional)"
 

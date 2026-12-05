@@ -3,6 +3,52 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: gl\n"
 
+msgid "Completa tu solicitud. Te enviaremos un correo para confirmar tu dirección antes de avisar al club. La confirmación del correo no implica la admisión automática."
+msgstr "Completa a túa solicitude. Enviarémosche un correo para confirmar o teu enderezo antes de avisar ao club. A confirmación do correo non implica a admisión automática."
+
+msgid "Confirma tu correo para EA1RKV"
+msgstr "Confirma o teu correo para EA1RKV"
+
+msgid "Has enviado una solicitud al radioclub. Abre este enlace y pulsa Confirmar correo. Caduca en 48 horas. Si no has enviado la solicitud, ignora este mensaje."
+msgstr "Enviaches unha solicitude ao radioclub. Abre esta ligazón e preme Confirmar correo. Caduca en 48 horas. Se non enviaches a solicitude, ignora esta mensaxe."
+
+msgid "Espera cinco minutos antes de volver a solicitar el correo de confirmación."
+msgstr "Agarda cinco minutos antes de volver solicitar o correo de confirmación."
+
+msgid "Hemos guardado la solicitud, pero no se ha podido enviar la confirmación. Inténtalo de nuevo en cinco minutos o contacta con el club."
+msgstr "Gardamos a solicitude, pero non se puido enviar a confirmación. Téntao de novo en cinco minutos ou contacta co club."
+
+msgid "Revisa tu correo y la carpeta de spam. Abre el enlace y pulsa Confirmar correo para completar el envío. El enlace caduca en 48 horas."
+msgstr "Revisa o teu correo e o cartafol de spam. Abre a ligazón e preme Confirmar correo para completar o envío. A ligazón caduca en 48 horas."
+
+msgid "Si el enlace caduca o no recibes el mensaje, vuelve a enviar el formulario para solicitar otro correo. Espera al menos cinco minutos entre intentos."
+msgstr "Se a ligazón caduca ou non recibes a mensaxe, volve enviar o formulario para solicitar outro correo. Agarda polo menos cinco minutos entre intentos."
+
+msgid "Confirmar correo"
+msgstr "Confirmar correo"
+
+msgid "Enlace no válido o caducado"
+msgstr "Ligazón non válida ou caducada"
+
+msgid "Vuelve a enviar el formulario para recibir un nuevo enlace de confirmación."
+msgstr "Volve enviar o formulario para recibir unha nova ligazón de confirmación."
+
+msgid "Correo confirmado"
+msgstr "Correo confirmado"
+
+msgid "Tu solicitud está pendiente de revisión por el club. Confirmar el correo no supone el alta como socio."
+msgstr "A túa solicitude está pendente de revisión polo club. Confirmar o correo non supón a alta como socio."
+
+msgid "Pulsa el botón para confirmar tu dirección de correo y enviar tu solicitud al club."
+msgstr "Preme o botón para confirmar o teu enderezo de correo e enviar a túa solicitude ao club."
+
+msgid "Autorizo a publicación da miña imaxe en fotografías e vídeos das actividades da asociación, na súa web e nas súas redes sociais."
+msgstr "Autorizo a publicación da miña imaxe en fotografías e vídeos das actividades da asociación, na súa web e nas súas redes sociais."
+
+msgid "Autorizo que o meu nome e indicativo figuren nas listaxes e publicacións da asociación."
+msgstr "Autorizo que o meu nome e indicativo figuren nas listaxes e publicacións da asociación."
+
+
 msgid "Mensaje (opcional)"
 msgstr "Mensaxe (opcional)"
 
