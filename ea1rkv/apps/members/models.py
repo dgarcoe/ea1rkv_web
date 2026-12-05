@@ -11,6 +11,7 @@ from wagtail.models import Orderable, Page
 from wagtail.search import index
 
 from .private import PrivateStorage, private_upload
+from .applications import MembershipApplication, MembershipSettings  # noqa: F401
 
 
 class MemberIndexPage(Page):

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Solicitud recibida" %} · EA1RKV{% endblock %}
+{% block content %}
+<section class="container club-section" style="max-width: 800px">
+    <h1>{% translate "Solicitud recibida" %}</h1>
+    <p class="lead">{% translate "Gracias por tu interés. Contactaremos contigo para explicarte cómo asociarte." %}</p>
+    <p>{% translate "Esta consulta no supone el alta como socio." %}</p>
+    <a href="/" class="btn btn-club">{% translate "Volver al inicio" %}</a>
+</section>
+{% endblock %}

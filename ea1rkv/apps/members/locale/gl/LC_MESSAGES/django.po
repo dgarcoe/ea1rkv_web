@@ -1,0 +1,128 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: gl\n"
+
+msgid "Mensaje (opcional)"
+msgstr "Mensaxe (opcional)"
+
+msgid "Déjanos tus datos de contacto y te explicaremos las cuotas, los servicios y cómo asociarte."
+msgstr "Déixanos os teus datos de contacto e explicarémosche as cotas, os servizos e como asociarte."
+
+msgid "Privacidad"
+msgstr "Privacidade"
+
+msgid "Pedir información"
+msgstr "Pedir información"
+
+msgid "Gracias por tu interés. Contactaremos contigo para explicarte cómo asociarte."
+msgstr "Grazas polo teu interese. Contactaremos contigo para explicarche como asociarte."
+
+msgid "Esta consulta no supone el alta como socio."
+msgstr "Esta consulta non supón a alta como socio."
+
+
+msgid "Hazte socio"
+msgstr "Faite socio"
+
+msgid "Nombre y apellidos"
+msgstr "Nome e apelidos"
+
+msgid "DNI / NIE"
+msgstr "DNI / NIE"
+
+msgid "Fecha de nacimiento"
+msgstr "Data de nacemento"
+
+msgid "Dirección"
+msgstr "Enderezo"
+
+msgid "Código postal"
+msgstr "Código postal"
+
+msgid "Localidad"
+msgstr "Localidade"
+
+msgid "Teléfono"
+msgstr "Teléfono"
+
+msgid "Indicativo (si lo tienes)"
+msgstr "Indicativo (se o tes)"
+
+msgid "Correo electrónico"
+msgstr "Correo electrónico"
+
+msgid "Nombre y apellidos de la madre, padre o tutor"
+msgstr "Nome e apelidos da nai, pai ou persoa titora"
+
+msgid "DNI / NIE de la madre, padre o tutor"
+msgstr "DNI / NIE da nai, pai ou persoa titora"
+
+msgid "Autorizo la publicación de mi imagen en fotografías y vídeos de las actividades del club, en su web y redes sociales."
+msgstr "Autorizo a publicación da miña imaxe en fotografías e vídeos das actividades do club, na súa web e redes sociais."
+
+msgid "Autorizo que mi nombre e indicativo figuren en los listados y publicaciones de la asociación."
+msgstr "Autorizo que o meu nome e indicativo figuren nas listaxes e publicacións da asociación."
+
+msgid "He leído la información de protección de datos."
+msgstr "Lin a información de protección de datos."
+
+msgid "Solicito mi admisión en la Unión de Radioafeccionados de Vigo-Val Miñor. Entiendo que el club revisará mi solicitud y que el alta requiere su confirmación y completar la documentación y aceptación de estatutos que correspondan."
+msgstr "Solicito a miña admisión na Unión de Radioafeccionados de Vigo-Val Miñor. Entendo que o club revisará a miña solicitude e que a alta require a súa confirmación e completar a documentación e aceptación dos estatutos que correspondan."
+
+msgid "Este formulario admite solicitudes desde los 14 años. Para otros casos, contacta con el club."
+msgstr "Este formulario admite solicitudes desde os 14 anos. Para outros casos, contacta co club."
+
+msgid "Obligatorio para solicitantes menores de 18 años."
+msgstr "Obrigatorio para solicitantes menores de 18 anos."
+
+msgid "Espera un minuto antes de enviar otra solicitud."
+msgstr "Agarda un minuto antes de enviar outra solicitude."
+
+msgid "Comparte tu afición por la radio con nosotros. No necesitas tener indicativo para solicitar el alta."
+msgstr "Comparte a túa afección pola radio connosco. Non precisas ter indicativo para solicitar a alta."
+
+msgid "El club revisará tu solicitud y contactará contigo para completar el alta, la firma y las autorizaciones necesarias. Enviar este formulario no implica la admisión automática."
+msgstr "O club revisará a túa solicitude e contactará contigo para completar a alta, a sinatura e as autorizacións necesarias. Enviar este formulario non implica a admisión automática."
+
+msgid "Consultar los estatutos"
+msgstr "Consultar os estatutos"
+
+msgid "Revisa los campos indicados antes de enviar."
+msgstr "Revisa os campos indicados antes de enviar."
+
+msgid "Datos personales y de contacto"
+msgstr "Datos persoais e de contacto"
+
+msgid "Personas menores de edad"
+msgstr "Persoas menores de idade"
+
+msgid "Si tienes entre 14 y 17 años, indica los datos de tu madre, padre o tutor. El club solicitará su autorización firmada antes de tramitar el alta. Para casos de emancipación, contacta con el club."
+msgstr "Se tes entre 14 e 17 anos, indica os datos da túa nai, pai ou persoa titora. O club solicitará a súa autorización asinada antes de tramitar a alta. Para casos de emancipación, contacta co club."
+
+msgid "Protección de datos"
+msgstr "Protección de datos"
+
+msgid "Solicitud y autorizaciones"
+msgstr "Solicitude e autorizacións"
+
+msgid "Las autorizaciones de imagen y publicación del nombre son opcionales. Puedes dejarlas sin marcar."
+msgstr "As autorizacións de imaxe e publicación do nome son opcionais. Podes deixalas sen marcar."
+
+msgid "Enviar solicitud"
+msgstr "Enviar solicitude"
+
+msgid "¿Necesitas ayuda?"
+msgstr "Precisas axuda?"
+
+msgid "Solicitud recibida"
+msgstr "Solicitude recibida"
+
+msgid "Gracias por tu interés en el radioclub. Revisaremos tu solicitud y contactaremos contigo para los siguientes pasos."
+msgstr "Grazas polo teu interese no radioclub. Revisaremos a túa solicitude e contactaremos contigo para os seguintes pasos."
+
+msgid "La admisión y las autorizaciones se completarán con el club. No se ha creado una cuenta de acceso."
+msgstr "A admisión e as autorizacións completaranse co club. Non se creou unha conta de acceso."
+
+msgid "Volver al inicio"
+msgstr "Volver ao inicio"

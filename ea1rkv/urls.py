@@ -15,6 +15,7 @@ from ea1rkv.apps.base.views import robots_txt
 from ea1rkv.apps.blog.feeds import BlogFeed
 from ea1rkv.apps.search.views import search
 from ea1rkv.apps.members.views import download
+from ea1rkv.apps.members.application_views import membership_apply, membership_thanks
 
 urlpatterns = [
     path("club-files/<int:page_id>/<uuid:document_id>/", download, name="club_document_download"),
@@ -32,6 +33,8 @@ urlpatterns = [
 ]
 
 urlpatterns += i18n_patterns(
+    path("hazte-socio/", membership_apply, name="membership_apply"),
+    path("hazte-socio/gracias/", membership_thanks, name="membership_thanks"),
     path("search/", search, name="search"),
     path("", include(wagtail_urls)),
     prefix_default_language=False,

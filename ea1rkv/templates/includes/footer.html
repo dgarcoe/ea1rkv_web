@@ -33,6 +33,7 @@
             <div class="col-lg-4 mb-4 mb-lg-0">
                 <h5 class="text-uppercase mb-3">Explora</h5>
                 <ul class="list-unstyled">
+                    <li class="mb-2"><a href="{% url 'membership_apply' %}" class="text-light">{% translate "Hazte socio" %}</a></li>
                     <li class="mb-2"><a href="{% pageurl site_root %}" class="text-light">Inicio</a></li>
                     {% for item in site_root.get_children.live.public.in_menu %}<li class="mb-2"><a href="{% pageurl item %}" class="text-light">{{ item.title }}</a></li>{% endfor %}
                     <li class="mb-2"><a href="{% url 'blog_feed' %}" class="text-light">RSS del blog</a></li>

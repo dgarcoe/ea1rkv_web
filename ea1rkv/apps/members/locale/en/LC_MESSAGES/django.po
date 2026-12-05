@@ -1,0 +1,128 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "Mensaje (opcional)"
+msgstr "Message (optional)"
+
+msgid "Déjanos tus datos de contacto y te explicaremos las cuotas, los servicios y cómo asociarte."
+msgstr "Leave your contact details and we will explain membership fees, services and how to join."
+
+msgid "Privacidad"
+msgstr "Privacy"
+
+msgid "Pedir información"
+msgstr "Request information"
+
+msgid "Gracias por tu interés. Contactaremos contigo para explicarte cómo asociarte."
+msgstr "Thank you for your interest. We will contact you to explain how to join."
+
+msgid "Esta consulta no supone el alta como socio."
+msgstr "This enquiry does not register you as a member."
+
+
+msgid "Hazte socio"
+msgstr "Join the club"
+
+msgid "Nombre y apellidos"
+msgstr "Full name"
+
+msgid "DNI / NIE"
+msgstr "Identity document number (DNI / NIE)"
+
+msgid "Fecha de nacimiento"
+msgstr "Date of birth"
+
+msgid "Dirección"
+msgstr "Address"
+
+msgid "Código postal"
+msgstr "Postal code"
+
+msgid "Localidad"
+msgstr "Town / city"
+
+msgid "Teléfono"
+msgstr "Phone"
+
+msgid "Indicativo (si lo tienes)"
+msgstr "Callsign (if you have one)"
+
+msgid "Correo electrónico"
+msgstr "Email"
+
+msgid "Nombre y apellidos de la madre, padre o tutor"
+msgstr "Parent or guardian's full name"
+
+msgid "DNI / NIE de la madre, padre o tutor"
+msgstr "Parent or guardian's identity document number"
+
+msgid "Autorizo la publicación de mi imagen en fotografías y vídeos de las actividades del club, en su web y redes sociales."
+msgstr "I authorise publication of my image in photographs and videos of club activities on its website and social media."
+
+msgid "Autorizo que mi nombre e indicativo figuren en los listados y publicaciones de la asociación."
+msgstr "I authorise inclusion of my name and callsign in the association's lists and publications."
+
+msgid "He leído la información de protección de datos."
+msgstr "I have read the data protection information."
+
+msgid "Solicito mi admisión en la Unión de Radioafeccionados de Vigo-Val Miñor. Entiendo que el club revisará mi solicitud y que el alta requiere su confirmación y completar la documentación y aceptación de estatutos que correspondan."
+msgstr "I apply to join Unión de Radioafeccionados de Vigo-Val Miñor. I understand the club will review my application and membership requires its confirmation, completion of the relevant documentation and acceptance of its statutes."
+
+msgid "Este formulario admite solicitudes desde los 14 años. Para otros casos, contacta con el club."
+msgstr "This form accepts applications from age 14. For other cases, please contact the club."
+
+msgid "Obligatorio para solicitantes menores de 18 años."
+msgstr "Required for applicants under 18."
+
+msgid "Espera un minuto antes de enviar otra solicitud."
+msgstr "Please wait one minute before submitting another application."
+
+msgid "Comparte tu afición por la radio con nosotros. No necesitas tener indicativo para solicitar el alta."
+msgstr "Share your enthusiasm for radio with us. You do not need a callsign to apply."
+
+msgid "El club revisará tu solicitud y contactará contigo para completar el alta, la firma y las autorizaciones necesarias. Enviar este formulario no implica la admisión automática."
+msgstr "The club will review your application and contact you to complete registration, signatures and any required authorisations. Submitting this form does not mean automatic admission."
+
+msgid "Consultar los estatutos"
+msgstr "Read the statutes"
+
+msgid "Revisa los campos indicados antes de enviar."
+msgstr "Please check the highlighted fields before submitting."
+
+msgid "Datos personales y de contacto"
+msgstr "Personal and contact details"
+
+msgid "Personas menores de edad"
+msgstr "Applicants under 18"
+
+msgid "Si tienes entre 14 y 17 años, indica los datos de tu madre, padre o tutor. El club solicitará su autorización firmada antes de tramitar el alta. Para casos de emancipación, contacta con el club."
+msgstr "If you are aged 14–17, provide your parent or guardian's details. The club will request their signed authorisation before completing registration. For emancipated minors, please contact the club."
+
+msgid "Protección de datos"
+msgstr "Data protection"
+
+msgid "Solicitud y autorizaciones"
+msgstr "Application and authorisations"
+
+msgid "Las autorizaciones de imagen y publicación del nombre son opcionales. Puedes dejarlas sin marcar."
+msgstr "Permission to publish your image and name is optional. You may leave these boxes unchecked."
+
+msgid "Enviar solicitud"
+msgstr "Submit application"
+
+msgid "¿Necesitas ayuda?"
+msgstr "Need help?"
+
+msgid "Solicitud recibida"
+msgstr "Application received"
+
+msgid "Gracias por tu interés en el radioclub. Revisaremos tu solicitud y contactaremos contigo para los siguientes pasos."
+msgstr "Thank you for your interest in the club. We will review your application and contact you about the next steps."
+
+msgid "La admisión y las autorizaciones se completarán con el club. No se ha creado una cuenta de acceso."
+msgstr "Admission and authorisations will be completed with the club. No login account has been created."
+
+msgid "Volver al inicio"
+msgstr "Back to home"

@@ -103,6 +103,10 @@ def language_switcher(context):
         if target:
             with override(code):
                 url = target.get_url(context["request"])
+        elif not page and getattr(context.get("request"), "resolver_match", None) and context["request"].resolver_match.url_name in ("membership_apply", "membership_thanks"):
+            from django.urls import reverse
+            with override(code):
+                url = reverse("membership_apply")
         options.append({"code": code, "label": label, "url": url,
                         "active": code == get_language()})
     return {"options": options}

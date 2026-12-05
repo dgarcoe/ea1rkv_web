@@ -33,6 +33,7 @@
     <div class="row g-4">
         <div class="col-lg-4"><p class="eyebrow">{% translate "EL RADIOCLUB" %}</p><h2>{{ page.about_title }}</h2></div>
         <div class="col-lg-8 club-intro">{{ page.content|richtext }}
+            <p class="mt-4"><a class="btn btn-club" href="{% url 'membership_apply' %}">{% translate "Hazte socio" %}</a></p>
 
         </div>
     </div>
