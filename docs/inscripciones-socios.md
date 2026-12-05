@@ -26,3 +26,12 @@ Incluye CSRF, honeypot, enlaces firmados con caducidad y comprobación de token.
 ## Despliegue
 
 Actualiza con git pull --ff-only y reconstruye usando tus mismos ficheros Compose con up -d --build. Las migraciones y traducciones se aplican en el flujo de producción existente. No hacen falta nuevos servicios ni cambios en nginx. Para comprobar el circuito completo, envía una solicitud con un correo propio, verifica que llega la confirmación y que el aviso al club sólo sale después de confirmarla.
+
+
+## Confirmación de correo temporalmente desactivada
+
+Por defecto `MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=False`: el formulario guarda la solicitud sin enviar correos ni exigir confirmación. Se revisa en **Consultas para asociarse**, incluyendo el filtro de pendientes de confirmar. El correo sigue sin verificar; no se marca como confirmado ni se admite automáticamente al solicitante. Tampoco se envía aviso al club en este modo. Las solicitudes anteriores se conservan.
+
+Las instrucciones predeterminadas se actualizan en los tres idiomas. Si se personalizaron, se respetan: revisar el texto en Configuración → Información para nuevos socios para retirar referencias a la confirmación.
+
+Para reactivar el flujo, configurar SMTP y pasar `MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=True` al contenedor web (mediante su `env_file` o `environment`), recreándolo. Esto afecta a nuevos envíos; no manda correos retroactivamente.

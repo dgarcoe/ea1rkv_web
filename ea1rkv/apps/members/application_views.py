@@ -100,7 +100,7 @@ def membership_apply(request):
                         created_at__gte=timezone.now()-timedelta(days=1),
                     ).first()
                     mail_key = "membership-email:" + salted_hmac("membership-email", form.cleaned_data["email"].lower()).hexdigest()
-                    if not cache.add(mail_key, True, timeout=300):
+                    if getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", False) and not cache.add(mail_key, True, timeout=300):
                         form.add_error(None, _("Espera cinco minutos antes de volver a solicitar el correo de confirmación."))
                         return render_form(request, form, config, status=429)
                     if not duplicate:
@@ -113,7 +113,7 @@ def membership_apply(request):
                         application.save()
                     else:
                         application = duplicate
-                    if application.email_verification == "pending" and not send_confirmation(application):
+                    if getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", False) and application.email_verification == "pending" and not send_confirmation(application):
                         form.add_error(None, _("Hemos guardado la solicitud, pero no se ha podido enviar la confirmación. Inténtalo de nuevo en cinco minutos o contacta con el club."))
                         return render_form(request, form, config, status=503)
                     request.session["membership_submitted"] = True
@@ -139,7 +139,9 @@ def render_form(request, form, config, status=200):
 def membership_thanks(request):
     if not request.session.pop("membership_submitted", False):
         return redirect("membership_apply")
-    return render(request, "members/application_thanks.html")
+    return render(request, "members/application_thanks.html", {
+        "require_confirmation": getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", False),
+    })
 
 
 @never_cache

@@ -7,7 +7,7 @@ import time
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
-from django.test import TestCase, Client
+from django.test import TestCase, Client, override_settings
 from django.urls import reverse
 from django.utils import translation
 from wagtail.models import Site
@@ -16,6 +16,7 @@ from .applications import MembershipApplication, MembershipSettings, IMAGE_CONSE
 from .application_forms import MembershipApplicationForm
 
 
+@override_settings(MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=True)
 class MembershipTests(TestCase):
     def setUp(self):
         translation.activate("es")
@@ -176,3 +177,22 @@ class MembershipTests(TestCase):
         self.assertContains(self.client.get(url), "Persona de prueba")
         edit_url = reverse("wagtailsnippets_members_membershipapplication:edit", args=[MembershipApplication.objects.get().pk])
         self.assertEqual(self.client.get(edit_url).status_code, 200)
+
+    @override_settings(MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=False)
+    def test_submit_without_smtp_in_all_languages(self):
+        self.configure_email()
+        for language, text in (("es", "No necesitas confirmar"), ("gl", "Non precisas confirmar"), ("en", "No email confirmation")):
+            cache.clear()
+            path = self.url if language == "es" else "/" + language + self.url
+            with patch("ea1rkv.apps.members.application_views.EmailMessage.send", side_effect=OSError()) as send:
+                response = self.client.post(path, {**self.data, "email": language + "@example.com"})
+                self.assertEqual(response.status_code, 302)
+                self.assertContains(self.client.get(response.url), text)
+                send.assert_not_called()
+            row = MembershipApplication.objects.get(email=language + "@example.com")
+            self.assertEqual(row.email_verification, "pending")
+            self.assertIsNone(row.email_confirmed_at)
+            self.assertEqual(row.confirmation_status, "not_sent")
+        cache.clear()
+        self.client.post(path, {**self.data, "email": "en@example.com"})
+        self.assertEqual(MembershipApplication.objects.count(), 3)
