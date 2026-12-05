@@ -14,7 +14,11 @@ class MembershipApplicationForm(forms.ModelForm):
         widgets = {"message": forms.Textarea(attrs={"rows": 5})}
 
     def __init__(self, *args, **kwargs):
+        copy = kwargs.pop("public_copy", None)
         super().__init__(*args, **kwargs)
+        if copy:
+            for name, key in (("image_consent", "image_label"), ("directory_consent", "directory_label"), ("privacy_accepted", "privacy_label")):
+                self.fields[name].label = copy[key]
         for name in ("address", "phone", "identity_number"):
             self.fields[name].required = True
         for field in self.fields.values():

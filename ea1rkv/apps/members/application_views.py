@@ -73,7 +73,8 @@ def send_confirmation(application):
 @require_http_methods(["GET", "POST"])
 def membership_apply(request):
     config = MembershipSettings.for_request(request)
-    form = MembershipApplicationForm(request.POST if request.method == "POST" else None)
+    copy = config.public_copy(translation.get_language())
+    form = MembershipApplicationForm(request.POST if request.method == "POST" else None, public_copy=copy)
     status = 200
     if request.method == "POST":
         if form.is_valid():
@@ -94,6 +95,8 @@ def membership_apply(request):
                         callsign=form.cleaned_data["callsign"],
                         image_consent=form.cleaned_data["image_consent"],
                         directory_consent=form.cleaned_data["directory_consent"],
+                        privacy_snapshot=copy["privacy_notice"],
+                        authorizations_snapshot=copy["image_label"] + "\n" + copy["directory_label"],
                         created_at__gte=timezone.now()-timedelta(days=1),
                     ).first()
                     mail_key = "membership-email:" + salted_hmac("membership-email", form.cleaned_data["email"].lower()).hexdigest()
@@ -102,8 +105,8 @@ def membership_apply(request):
                         return render_form(request, form, config, status=429)
                     if not duplicate:
                         application = form.save(commit=False)
-                        application.privacy_snapshot = config.privacy_notice
-                        application.authorizations_snapshot = str(IMAGE_CONSENT) + "\n" + str(DIRECTORY_CONSENT)
+                        application.privacy_snapshot = copy["privacy_notice"]
+                        application.authorizations_snapshot = copy["image_label"] + "\n" + copy["directory_label"]
                         application.email_verification = "pending"
                         application.site = config.site
                         application.language = translation.get_language() or "es"
@@ -126,6 +129,7 @@ def membership_apply(request):
 def render_form(request, form, config, status=200):
     fields = list(form.visible_fields())
     return render(request, "members/application.html", {
+        "copy": config.public_copy(translation.get_language()),
         "form": form, "config": config, "personal_fields": fields[:7],
         "consent_fields": fields[7:],
     }, status=status)

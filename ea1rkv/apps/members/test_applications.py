@@ -9,6 +9,7 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.test import TestCase, Client
 from django.urls import reverse
+from django.utils import translation
 from wagtail.models import Site
 
 from .applications import MembershipApplication, MembershipSettings, IMAGE_CONSENT
@@ -17,6 +18,8 @@ from .application_forms import MembershipApplicationForm
 
 class MembershipTests(TestCase):
     def setUp(self):
+        translation.activate("es")
+        self.addCleanup(translation.deactivate)
         cache.clear()
         call_command("setup_radioclub", stdout=StringIO())
         self.url = reverse("membership_apply")
@@ -46,6 +49,31 @@ class MembershipTests(TestCase):
         self.assertContains(self.client.get("/gl/hazte-socio/"), "Faite socio")
         self.assertContains(self.client.get("/en/hazte-socio/"), "Join the club")
         self.assertContains(self.client.get(self.url), '/gl/hazte-socio/')
+
+    def test_editable_copy_and_localized_privacy_snapshot(self):
+        config = MembershipSettings.for_site(Site.objects.get(is_default_site=True))
+        for language in ("es", "gl", "en"):
+            setattr(config, "title_" + language, "Custom title " + language)
+            setattr(config, "image_label_" + language, "Custom consent " + language)
+            setattr(config, "privacy_notice" if language == "gl" else "privacy_notice_" + language,
+                    "Private notice " + language)
+        config.save()
+        for language in ("es", "gl", "en"):
+            cache.clear()
+            path = self.url if language == "es" else "/" + language + self.url
+            response = self.client.get(path)
+            self.assertContains(response, "Custom title " + language)
+            self.assertContains(response, "Private notice " + language)
+            self.assertContains(response, "Custom consent " + language)
+            for other in {"es", "gl", "en"} - {language}:
+                self.assertNotContains(response, "Private notice " + other)
+            self.client.post(path, {**self.data, "email": language + "@example.com"})
+            row = MembershipApplication.objects.get(email=language + "@example.com")
+            self.assertEqual(row.privacy_snapshot, "Private notice " + language)
+            self.assertIn("Custom consent " + language, row.authorizations_snapshot)
+        config.privacy_notice_es = "Edited later"
+        config.save()
+        self.assertEqual(MembershipApplication.objects.get(email="es@example.com").privacy_snapshot, "Private notice es")
 
     def test_form_fields_and_required_details(self):
         form = MembershipApplicationForm()
