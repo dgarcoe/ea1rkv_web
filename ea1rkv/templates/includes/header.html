@@ -1,4 +1,4 @@
-{% load navigation_tags wagtailcore_tags %}
+{% load navigation_tags wagtailcore_tags i18n %}
 {% get_site_root as site_root %}
 <header class="club-header">
     <nav class="container d-flex flex-wrap align-items-center justify-content-between gap-3 py-3" aria-label="Navegación principal">
@@ -6,6 +6,7 @@
         <div class="d-flex flex-wrap align-items-center gap-3">
             <a class="nav-link" href="{% pageurl site_root %}" {% if page.pk == site_root.pk %}aria-current="page"{% endif %}>{% home_label %}</a>
             {% main_menu calling_page=page %}
+            <a class="btn btn-club text-nowrap" href="{% url 'membership_apply' %}"{% if request.resolver_match.url_name == 'membership_apply' %} aria-current="page"{% endif %}>{% translate "Hazte socio" %}</a>
         </div>
     </nav>
     <div class="club-language-corner">{% language_switcher %}</div>
