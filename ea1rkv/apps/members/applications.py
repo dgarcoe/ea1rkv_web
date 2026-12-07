@@ -1,5 +1,9 @@
 """Private membership requests, separate from the public member directory."""
 import uuid
+import re
+
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -18,10 +22,34 @@ IMAGE_CONSENT = _("Autorizo a publicación da miña imaxe en fotografías e víd
 DIRECTORY_CONSENT = _("Autorizo que o meu nome e indicativo figuren nas listaxes e publicacións da asociación.")
 
 
+def parse_notification_emails(value):
+    addresses = []
+    seen = set()
+    for address in re.split(r"[\n\r,;]+", value or ""):
+        address = address.strip()
+        if not address:
+            continue
+        validate_email(address)
+        if address.casefold() not in seen:
+            seen.add(address.casefold())
+            addresses.append(address)
+    return addresses
+
+
+def validate_notification_emails(value):
+    parse_notification_emails(value)
+
+
+def validate_email_subject(value):
+    if "\r" in value or "\n" in value:
+        raise ValidationError("El asunto debe ocupar una sola línea.")
+
+
 @register_setting
 class MembershipSettings(BaseSiteSetting):
-    notification_email = models.EmailField("Correo para avisos de solicitudes", blank=True,
-        help_text="Por ejemplo ea1rkv@ea1rkv.com. Vacío: guardar solicitudes sin enviar email.")
+    notification_email = models.TextField("Correos para avisos de solicitudes", blank=True,
+        validators=[validate_notification_emails],
+        help_text="Una dirección por línea. También admite comas o punto y coma. Vacío: no enviar avisos al club.")
     privacy_notice = models.TextField("Protección de datos (galego)", default=PRIVACY_NOTICE)
     title_es = models.TextField('Título', default='Hazte socio')
     lead_es = models.TextField('Presentación', default='Comparte tu afición por la radio con nosotros. No necesitas tener indicativo para solicitar el alta.')
@@ -49,11 +77,26 @@ class MembershipSettings(BaseSiteSetting):
     privacy_label_en = models.TextField('Casilla de lectura de privacidad', default='I have read the data protection information.')
     optional_note_en = models.TextField('Nota de autorizaciones opcionales', default='Permission to publish your image and name is optional. You may leave these boxes unchecked.')
     privacy_notice_en = models.TextField("Protección de datos", default='Controller: Unión de Radioafeccionados de Vigo-Val Miñor (G36783611), Rúa Camiño da Galindra 16, local 2, 36213 Vigo.\nPurpose: to manage membership, fees and participation in the association’s activities.\nLegal basis: the membership relationship (Article 6(1)(b) GDPR) and, for the authorisations selected below, consent (Article 6(1)(a) GDPR), which may be withdrawn at any time.\nRecipients: data will not be disclosed to third parties unless required by law.\nRetention: for the duration of membership and subsequently for the legally required periods.\nRights: access, rectification, erasure, objection, restriction and portability, by writing to ea1rkv@ea1rkv.com. You may lodge a complaint with the Spanish Data Protection Agency (www.aepd.es).')
+    confirmation_subject_es = models.CharField("Asunto del correo de confirmación", max_length=200, default='Confirma tu correo para EA1RKV', validators=[validate_email_subject])
+    confirmation_body_es = models.TextField("Texto del correo de confirmación", default='Gracias por tu interés en la Unión de Radioafeccionados de Vigo-Val Miñor. Hemos recibido tu solicitud. Tras confirmar tu correo, el radioclub podrá revisarla y ponerse en contacto contigo. Esto no implica el alta automática como socio.', help_text="Texto plano. Puedes añadir información y enlaces sobre los servicios. El enlace de confirmación y su caducidad se añaden automáticamente.")
+    confirmation_subject_gl = models.CharField("Asunto del correo de confirmación", max_length=200, default='Confirma o teu correo para EA1RKV', validators=[validate_email_subject])
+    confirmation_body_gl = models.TextField("Texto del correo de confirmación", default='Grazas polo teu interese na Unión de Radioafeccionados de Vigo-Val Miñor. Recibimos a túa solicitude. Tras confirmar o teu correo, o radioclub poderá revisala e poñerse en contacto contigo. Isto non implica a alta automática como socio.', help_text="Texto plano. Puedes añadir información y enlaces sobre los servicios. El enlace de confirmación y su caducidad se añaden automáticamente.")
+    confirmation_subject_en = models.CharField("Asunto del correo de confirmación", max_length=200, default='Confirm your email for EA1RKV', validators=[validate_email_subject])
+    confirmation_body_en = models.TextField("Texto del correo de confirmación", default='Thank you for your interest in Unión de Radioafeccionados de Vigo-Val Miñor. We have received your application. After you confirm your email, the radio club can review it and contact you. This does not automatically grant membership.', help_text="Texto plano. Puedes añadir información y enlaces sobre los servicios. El enlace de confirmación y su caducidad se añaden automáticamente.")
     panels = [FieldPanel("notification_email"),
-        MultiFieldPanel([FieldPanel(name) for name in ['title_es', 'lead_es', 'instructions_es', 'submit_label_es', 'image_label_es', 'directory_label_es', 'privacy_label_es', 'optional_note_es', 'privacy_notice_es']], heading='Español'),
-        MultiFieldPanel([FieldPanel(name) for name in ['title_gl', 'lead_gl', 'instructions_gl', 'submit_label_gl', 'image_label_gl', 'directory_label_gl', 'privacy_label_gl', 'optional_note_gl', 'privacy_notice']], heading='Galego'),
-        MultiFieldPanel([FieldPanel(name) for name in ['title_en', 'lead_en', 'instructions_en', 'submit_label_en', 'image_label_en', 'directory_label_en', 'privacy_label_en', 'optional_note_en', 'privacy_notice_en']], heading='English'),
+        MultiFieldPanel([FieldPanel(name) for name in ['title_es', 'lead_es', 'instructions_es', 'submit_label_es', 'image_label_es', 'directory_label_es', 'privacy_label_es', 'optional_note_es', 'privacy_notice_es', 'confirmation_subject_es', 'confirmation_body_es']], heading='Español'),
+        MultiFieldPanel([FieldPanel(name) for name in ['title_gl', 'lead_gl', 'instructions_gl', 'submit_label_gl', 'image_label_gl', 'directory_label_gl', 'privacy_label_gl', 'optional_note_gl', 'privacy_notice', 'confirmation_subject_gl', 'confirmation_body_gl']], heading='Galego'),
+        MultiFieldPanel([FieldPanel(name) for name in ['title_en', 'lead_en', 'instructions_en', 'submit_label_en', 'image_label_en', 'directory_label_en', 'privacy_label_en', 'optional_note_en', 'privacy_notice_en', 'confirmation_subject_en', 'confirmation_body_en']], heading='English'),
     ]
+
+    def notification_recipients(self):
+        return parse_notification_emails(self.notification_email)
+
+    def confirmation_copy(self, language):
+        code = (language or "es").split("-")[0]
+        if code not in ("es", "gl", "en"):
+            code = "es"
+        return getattr(self, "confirmation_subject_" + code), getattr(self, "confirmation_body_" + code)
 
     def public_copy(self, language):
         code = (language or "es").split("-")[0]

@@ -24,7 +24,9 @@ logger = logging.getLogger(__name__)
 
 
 def notify_application(application, config):
-    if not config.notification_email or application.email_verification != "confirmed":
+    if not config.notification_email or application.notification_status == "sent":
+        return
+    if getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", True) and application.email_verification != "confirmed":
         return
     # Notification contains no identity numbers, addresses or other form contents.
     url = settings.WAGTAILADMIN_BASE_URL.rstrip("/") + reverse(
@@ -32,7 +34,7 @@ def notify_application(application, config):
     message = EmailMessage(
         "EA1RKV: nueva consulta para asociarse",
         f"Hay una nueva consulta pendiente de respuesta.\nReferencia: {application.reference}\n\nConsulta los datos en el administrador:\n{url}",
-        settings.DEFAULT_FROM_EMAIL, [config.notification_email],
+        settings.DEFAULT_FROM_EMAIL, to=[], bcc=config.notification_recipients(),
         connection=None,
     )
     try:
@@ -46,15 +48,15 @@ def notify_application(application, config):
     application.save(update_fields=["notification_status"])
 
 
-def send_confirmation(application):
+def send_confirmation(application, config):
     """Rotate the signed link on resend. Do not include form data in the email."""
     application.confirmation_nonce = uuid.uuid4()
     application.save(update_fields=["confirmation_nonce"])
     token = signing.dumps({"reference": str(application.reference), "nonce": str(application.confirmation_nonce)}, salt="membership-confirmation")
     with translation.override(application.language):
         url = settings.WAGTAILADMIN_BASE_URL.rstrip("/") + reverse("membership_confirm", args=[token])
-        subject = _("Confirma tu correo para EA1RKV")
-        body = _("Has enviado una solicitud al radioclub. Abre este enlace y pulsa Confirmar correo. Caduca en 48 horas. Si no has enviado la solicitud, ignora este mensaje.") + "\n\n" + url
+        subject, introduction = config.confirmation_copy(application.language)
+        body = introduction.strip() + "\n\n" + _("Has enviado una solicitud al radioclub. Abre este enlace y pulsa Confirmar correo. Caduca en 48 horas. Si no has enviado la solicitud, ignora este mensaje.") + "\n\n" + url
     try:
         from django.core.mail import get_connection
         sent = EmailMessage(subject, body, settings.DEFAULT_FROM_EMAIL, [application.email],
@@ -100,7 +102,7 @@ def membership_apply(request):
                         created_at__gte=timezone.now()-timedelta(days=1),
                     ).first()
                     mail_key = "membership-email:" + salted_hmac("membership-email", form.cleaned_data["email"].lower()).hexdigest()
-                    if getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", False) and not cache.add(mail_key, True, timeout=300):
+                    if getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", True) and not cache.add(mail_key, True, timeout=300):
                         form.add_error(None, _("Espera cinco minutos antes de volver a solicitar el correo de confirmación."))
                         return render_form(request, form, config, status=429)
                     if not duplicate:
@@ -113,9 +115,11 @@ def membership_apply(request):
                         application.save()
                     else:
                         application = duplicate
-                    if getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", False) and application.email_verification == "pending" and not send_confirmation(application):
+                    if getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", True) and application.email_verification == "pending" and not send_confirmation(application, config):
                         form.add_error(None, _("Hemos guardado la solicitud, pero no se ha podido enviar la confirmación. Inténtalo de nuevo en cinco minutos o contacta con el club."))
                         return render_form(request, form, config, status=503)
+                    if not duplicate and not getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", True):
+                        transaction.on_commit(lambda: notify_application(application, config), robust=True)
                     request.session["membership_submitted"] = True
                     return redirect("membership_thanks")
             else:
@@ -140,7 +144,7 @@ def membership_thanks(request):
     if not request.session.pop("membership_submitted", False):
         return redirect("membership_apply")
     return render(request, "members/application_thanks.html", {
-        "require_confirmation": getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", False),
+        "require_confirmation": getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", True),
     })
 
 

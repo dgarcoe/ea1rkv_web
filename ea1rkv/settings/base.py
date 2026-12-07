@@ -225,5 +225,5 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "ea1rkv@example.com")
 CSRF_COOKIE_SECURE = False
 SESSION_COOKIE_SECURE = False
 
-# Temporarily accept membership requests without sending confirmation emails.
-MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION = os.environ.get("MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", "False").lower() == "true"
+# Verify applicant email before notifying the club; can be disabled explicitly.
+MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION = os.environ.get("MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", "True").lower() == "true"

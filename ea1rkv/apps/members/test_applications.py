@@ -124,7 +124,7 @@ class MembershipTests(TestCase):
         row = MembershipApplication.objects.get()
         self.assertEqual(row.email_verification, "confirmed")
         self.assertIsNotNone(row.email_confirmed_at)
-        self.assertEqual(mail.outbox[1].to, ["club@example.com"])
+        self.assertEqual(mail.outbox[1].bcc, ["club@example.com"])
         self.assertIn("/admin/", mail.outbox[1].body)
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(url)
@@ -180,7 +180,6 @@ class MembershipTests(TestCase):
 
     @override_settings(MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=False)
     def test_submit_without_smtp_in_all_languages(self):
-        self.configure_email()
         for language, text in (("es", "No necesitas confirmar"), ("gl", "Non precisas confirmar"), ("en", "No email confirmation")):
             cache.clear()
             path = self.url if language == "es" else "/" + language + self.url
@@ -196,3 +195,62 @@ class MembershipTests(TestCase):
         cache.clear()
         self.client.post(path, {**self.data, "email": "en@example.com"})
         self.assertEqual(MembershipApplication.objects.count(), 3)
+
+    def test_multiple_recipients_validation_and_preservation(self):
+        from django.core.exceptions import ValidationError
+        config = MembershipSettings.for_site(Site.objects.get(is_default_site=True))
+        config.notification_email = "club@example.com\nboard@example.com; CLUB@example.com, secretary@example.com"
+        config.full_clean()
+        self.assertEqual(config.notification_recipients(), ["club@example.com", "board@example.com", "secretary@example.com"])
+        config.notification_email = "club@example.com\ninvalid-address"
+        with self.assertRaises(ValidationError):
+            config.full_clean()
+
+    def test_localized_editable_email_and_multiple_club_recipients(self):
+        from django.core import mail
+        config = MembershipSettings.for_site(Site.objects.get(is_default_site=True))
+        config.notification_email = "club@example.com\nboard@example.com"
+        for lang in ("es", "gl", "en"):
+            setattr(config, "confirmation_subject_" + lang, "Subject " + lang)
+            setattr(config, "confirmation_body_" + lang, "Services " + lang + " https://ea1rkv.com/servicios/")
+        config.save()
+        for lang in ("es", "gl", "en"):
+            cache.clear()
+            path = self.url if lang == "es" else "/" + lang + self.url
+            self.client.post(path, {**self.data, "email": lang + "@example.com"})
+            email = mail.outbox[-1]
+            self.assertEqual(email.subject, "Subject " + lang)
+            self.assertIn("Services " + lang, email.body)
+            self.assertIn("48", email.body)
+            self.assertNotIn(self.data["identity_number"], email.body)
+            url = self.confirmation_url()
+            before = len(mail.outbox)
+            self.client.get(url)
+            self.assertEqual(len(mail.outbox), before)
+            with self.captureOnCommitCallbacks(execute=True):
+                self.client.post(url)
+            self.assertEqual(mail.outbox[-1].bcc, ["club@example.com", "board@example.com"])
+            self.assertEqual(mail.outbox[-1].to, [])
+
+    @override_settings(MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=False)
+    def test_optional_confirmation_still_notifies_club_and_no_duplicate(self):
+        from django.core import mail
+        self.configure_email()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(self.url, self.data)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].bcc, ["club@example.com"])
+        self.assertEqual(MembershipApplication.objects.get().email_verification, "pending")
+        cache.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(self.url, self.data)
+        self.assertEqual(len(mail.outbox), 1)
+
+    @override_settings(MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=False)
+    def test_club_failure_without_confirmation_keeps_application(self):
+        self.configure_email()
+        with patch("ea1rkv.apps.members.application_views.EmailMessage.send", side_effect=OSError()):
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.client.post(self.url, self.data)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(MembershipApplication.objects.get().notification_status, "failed")

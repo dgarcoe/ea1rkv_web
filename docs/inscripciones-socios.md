@@ -28,10 +28,41 @@ Incluye CSRF, honeypot, enlaces firmados con caducidad y comprobación de token.
 Actualiza con git pull --ff-only y reconstruye usando tus mismos ficheros Compose con up -d --build. Las migraciones y traducciones se aplican en el flujo de producción existente. No hacen falta nuevos servicios ni cambios en nginx. Para comprobar el circuito completo, envía una solicitud con un correo propio, verifica que llega la confirmación y que el aviso al club sólo sale después de confirmarla.
 
 
-## Confirmación de correo temporalmente desactivada
+## Destinatarios y mensaje al solicitante
 
-Por defecto `MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=False`: el formulario guarda la solicitud sin enviar correos ni exigir confirmación. Se revisa en **Consultas para asociarse**, incluyendo el filtro de pendientes de confirmar. El correo sigue sin verificar; no se marca como confirmado ni se admite automáticamente al solicitante. Tampoco se envía aviso al club en este modo. Las solicitudes anteriores se conservan.
+En **Configuración → Información para nuevos socios → Correos para avisos de solicitudes** se admite una dirección por línea, comas o punto y coma. Las direcciones se validan y se eliminan duplicados al enviar. Se usa copia oculta para no divulgar las direcciones entre destinatarios. Se conserva el destinatario configurado antes de actualizar. Dejar vacío desactiva únicamente los avisos internos.
 
-Las instrucciones predeterminadas se actualizan en los tres idiomas. Si se personalizaron, se respetan: revisar el texto en Configuración → Información para nuevos socios para retirar referencias a la confirmación.
+En cada grupo de idioma se pueden editar **Asunto del correo de confirmación** y **Texto del correo de confirmación**. Es texto plano y admite URLs completas para explicar servicios, cuotas o próximos pasos. Se añade siempre al final la instrucción y el enlace de confirmación con caducidad de 48 horas. Se utiliza el idioma de la solicitud. Cambiar estos textos afecta a futuros envíos, no envía campañas a solicitudes existentes.
 
-Para reactivar el flujo, configurar SMTP y pasar `MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=True` al contenedor web (mediante su `env_file` o `environment`), recreándolo. Esto afecta a nuevos envíos; no manda correos retroactivamente.
+La confirmación vuelve a estar activa por defecto. Si se había puesto `MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=False` en `.env`, cambiarlo a `True`. El valor explícito del entorno prevalece. Si se desactiva de nuevo, las nuevas solicitudes se guardan sin verificar y se avisa directamente al club; un fallo del aviso no impide guardar ni muestra error al solicitante. Repeticiones de la misma solicitud no generan nuevos avisos. No se notifican retroactivamente solicitudes anteriores.
+
+## Resend por SMTP
+
+Verificar primero el dominio en Resend. En `.env` del despliegue:
+
+```dotenv
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.resend.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=resend
+EMAIL_HOST_PASSWORD='REEMPLAZAR_POR_API_KEY_DE_ENVIO'
+DEFAULT_FROM_EMAIL=notificaciones@ea1rkv.com
+MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=True
+WAGTAILADMIN_BASE_URL=https://ea1rkv.com
+```
+
+La clave se guarda sólo en el servidor, fuera de Git. No se necesita un buzón de OVH para el remitente. El destinatario del aviso se configura en Wagtail, no en DEFAULT_FROM_EMAIL. Recrear el contenedor tras actualizar el entorno y el código:
+
+```bash
+git pull --ff-only
+docker compose -f docker-compose.prod.external.yml -f docker-compose.telegram.yml up -d --build
+```
+
+Mantener los demás ficheros Compose que se utilicen en el despliegue. Probar con una solicitud propia, confirmar el enlace y comprobar el aviso en todos los destinatarios. Para revisar fallos:
+
+```bash
+docker compose -f docker-compose.prod.external.yml logs --since=15m web
+```
+
+En Resend se pueden consultar los mensajes SMTP en Emails. No se ha comprobado el envío real desde el VPS mediante las pruebas automatizadas.
