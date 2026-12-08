@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.core.cache import cache
+from django.db import transaction
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
@@ -8,7 +9,8 @@ from django.utils.translation import gettext as _, override
 from django.views.decorators.csrf import csrf_protect
 
 from .forms import CommentForm
-from .models import BlogComment
+from .models import BlogComment, BlogCommentSettings
+from .notifications import notification_recipients, notify_pending_comment
 from .spam import maybe_purge_spam, spam_reason
 
 
@@ -38,10 +40,16 @@ def serve_blog(request, page):
                     status = 429
                 else:
                     reason = spam_reason(form.cleaned_data["text"])
-                    BlogComment.objects.create(
+                    comment = BlogComment.objects.create(
                         page=page, name=form.cleaned_data["name"], text=form.cleaned_data["text"],
                         status="spam" if reason else "pending", spam_reason=reason,
                     )
+                    if not reason:
+                        config = BlogCommentSettings.for_request(request)
+                        recipients = notification_recipients(config.notification_emails)
+                        transaction.on_commit(
+                            lambda: notify_pending_comment(comment.pk, recipients), robust=True
+                        )
                     messages.success(request, _("Comentario recibido. Aparecerá cuando lo apruebe un administrador."))
                     return redirect(page.get_url(request) + "#comments")
             else:

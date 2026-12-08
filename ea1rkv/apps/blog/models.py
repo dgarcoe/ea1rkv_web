@@ -8,6 +8,7 @@ from modelcluster.contrib.taggit import ClusterTaggableManager
 from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from taggit.models import TaggedItemBase
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
+from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.fields import RichTextField, StreamField
 from wagtail.models import Page
 from wagtail.search import index
@@ -218,3 +219,20 @@ class BlogComment(models.Model):
 
     def __str__(self):
         return f"{self.name}: {self.text[:60]}"
+
+
+from .notifications import validate_notification_emails
+
+
+@register_setting
+class BlogCommentSettings(BaseSiteSetting):
+    notification_emails = models.TextField(
+        "Destinatarios de avisos", blank=True,
+        validators=[validate_notification_emails],
+        help_text="Un correo por línea o separados por comas o punto y coma. "
+                  "Vacío desactiva los avisos. Sólo se avisa de nuevos comentarios pendientes, no de spam.",
+    )
+    panels = [FieldPanel("notification_emails")]
+
+    class Meta:
+        verbose_name = "Avisos de comentarios"
