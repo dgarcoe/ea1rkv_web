@@ -64,6 +64,11 @@
                             <i class="bi bi-youtube"></i>
                         </a>
                     {% endif %}
+                    {% if settings.base.SocialMediaSettings.telegram %}
+                        <a href="{{ settings.base.SocialMediaSettings.telegram }}" class="text-light" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+                            <i class="bi bi-telegram" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
                     {% if settings.base.SocialMediaSettings.qrz %}
                         <a href="{{ settings.base.SocialMediaSettings.qrz }}" class="text-light" target="_blank" rel="noopener" aria-label="QRZ.com">
                             <i class="bi bi-broadcast"></i>

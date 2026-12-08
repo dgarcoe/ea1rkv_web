@@ -14,6 +14,7 @@ class SocialMediaSettings(BaseSiteSetting):
     twitter = models.URLField(blank=True, help_text="Twitter/X profile URL")
     instagram = models.URLField(blank=True, help_text="Instagram profile URL")
     youtube = models.URLField(blank=True, help_text="YouTube channel URL")
+    telegram = models.URLField("Telegram", blank=True, help_text="Enlace del canal, por ejemplo https://t.me/tu_canal")
     qrz = models.URLField(blank=True, help_text="QRZ.com profile URL")
 
     panels = [
@@ -23,6 +24,7 @@ class SocialMediaSettings(BaseSiteSetting):
                 FieldPanel("twitter"),
                 FieldPanel("instagram"),
                 FieldPanel("youtube"),
+                FieldPanel("telegram"),
                 FieldPanel("qrz"),
             ],
             heading="Social Media Links",
