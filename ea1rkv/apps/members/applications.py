@@ -83,10 +83,18 @@ class MembershipSettings(BaseSiteSetting):
     confirmation_body_gl = models.TextField("Texto del correo de confirmación", default='Grazas polo teu interese na Unión de Radioafeccionados de Vigo-Val Miñor. Recibimos a túa solicitude. Tras confirmar o teu correo, o radioclub poderá revisala e poñerse en contacto contigo. Isto non implica a alta automática como socio.', help_text="Texto plano. Puedes añadir información y enlaces sobre los servicios. El enlace de confirmación y su caducidad se añaden automáticamente.")
     confirmation_subject_en = models.CharField("Asunto del correo de confirmación", max_length=200, default='Confirm your email for EA1RKV', validators=[validate_email_subject])
     confirmation_body_en = models.TextField("Texto del correo de confirmación", default='Thank you for your interest in Unión de Radioafeccionados de Vigo-Val Miñor. We have received your application. After you confirm your email, the radio club can review it and contact you. This does not automatically grant membership.', help_text="Texto plano. Puedes añadir información y enlaces sobre los servicios. El enlace de confirmación y su caducidad se añaden automáticamente.")
-    panels = [FieldPanel("notification_email"),
-        MultiFieldPanel([FieldPanel(name) for name in ['title_es', 'lead_es', 'instructions_es', 'submit_label_es', 'image_label_es', 'directory_label_es', 'privacy_label_es', 'optional_note_es', 'privacy_notice_es', 'confirmation_subject_es', 'confirmation_body_es']], heading='Español'),
-        MultiFieldPanel([FieldPanel(name) for name in ['title_gl', 'lead_gl', 'instructions_gl', 'submit_label_gl', 'image_label_gl', 'directory_label_gl', 'privacy_label_gl', 'optional_note_gl', 'privacy_notice', 'confirmation_subject_gl', 'confirmation_body_gl']], heading='Galego'),
-        MultiFieldPanel([FieldPanel(name) for name in ['title_en', 'lead_en', 'instructions_en', 'submit_label_en', 'image_label_en', 'directory_label_en', 'privacy_label_en', 'optional_note_en', 'privacy_notice_en', 'confirmation_subject_en', 'confirmation_body_en']], heading='English'),
+    welcome_subject_es = models.CharField("Asunto de bienvenida", max_length=200, default="EA1RKV: solicitud recibida", validators=[validate_email_subject])
+    welcome_body_es = models.TextField("Texto de bienvenida", default="Gracias por tu interés en el radioclub. Hemos recibido tu solicitud y nos pondremos en contacto contigo. La admisión no es automática.")
+    welcome_subject_gl = models.CharField("Asunto de bienvenida", max_length=200, default="EA1RKV: solicitude recibida", validators=[validate_email_subject])
+    welcome_body_gl = models.TextField("Texto de bienvenida", default="Grazas polo teu interese no radioclub. Recibimos a túa solicitude e poñerémonos en contacto contigo. A admisión non é automática.")
+    welcome_subject_en = models.CharField("Asunto de bienvenida", max_length=200, default="EA1RKV: application received", validators=[validate_email_subject])
+    welcome_body_en = models.TextField("Texto de bienvenida", default="Thank you for your interest in our radio club. We have received your application and will contact you. Membership is not automatic.")
+    require_confirmation = models.BooleanField("Exigir doble confirmación por correo", default=False,
+        help_text="Si se activa, el solicitante recibe un enlace de verificación en lugar de la bienvenida. El aviso al club es inmediato en ambos casos.")
+    panels = [FieldPanel("notification_email"), FieldPanel("require_confirmation"),
+        MultiFieldPanel([FieldPanel(name) for name in ['title_es', 'lead_es', 'instructions_es', 'submit_label_es', 'image_label_es', 'directory_label_es', 'privacy_label_es', 'optional_note_es', 'privacy_notice_es', 'welcome_subject_es', 'welcome_body_es', 'confirmation_subject_es', 'confirmation_body_es']], heading='Español'),
+        MultiFieldPanel([FieldPanel(name) for name in ['title_gl', 'lead_gl', 'instructions_gl', 'submit_label_gl', 'image_label_gl', 'directory_label_gl', 'privacy_label_gl', 'optional_note_gl', 'privacy_notice', 'welcome_subject_gl', 'welcome_body_gl', 'confirmation_subject_gl', 'confirmation_body_gl']], heading='Galego'),
+        MultiFieldPanel([FieldPanel(name) for name in ['title_en', 'lead_en', 'instructions_en', 'submit_label_en', 'image_label_en', 'directory_label_en', 'privacy_label_en', 'optional_note_en', 'privacy_notice_en', 'welcome_subject_en', 'welcome_body_en', 'confirmation_subject_en', 'confirmation_body_en']], heading='English'),
     ]
 
     def notification_recipients(self):
@@ -112,7 +120,16 @@ class MembershipSettings(BaseSiteSetting):
         verbose_name = "Información para nuevos socios"
 
 
+from django import forms
+from wagtail.admin.forms import WagtailAdminModelForm
+
+
+class ApplicationReviewForm(WagtailAdminModelForm):
+    retry_mail = forms.BooleanField(required=False, label="Reintentar envíos fallidos o aviso sin configurar al guardar")
+
+
 class MembershipApplication(models.Model):
+    base_form_class = ApplicationReviewForm
     reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     created_at = models.DateTimeField("Fecha de solicitud", auto_now_add=True)
     full_name = models.CharField(_("Nombre y apellidos"), max_length=200)
@@ -125,10 +142,10 @@ class MembershipApplication(models.Model):
     directory_consent = models.BooleanField(DIRECTORY_CONSENT, default=False)
     authorizations_snapshot = models.TextField(blank=True)
     email_verification = models.CharField("Verificación del correo", max_length=20, default="legacy", choices=[
-        ("legacy", "Anterior: sin verificar"), ("pending", "Pendiente de confirmar"), ("confirmed", "Confirmado")], db_index=True)
+        ("not_required", "No exigida"), ("legacy", "Anterior: sin verificar"), ("pending", "Pendiente de confirmar"), ("confirmed", "Confirmado")], db_index=True)
     email_confirmed_at = models.DateTimeField("Correo confirmado el", null=True, blank=True)
     confirmation_nonce = models.UUIDField(default=uuid.uuid4, editable=False)
-    confirmation_status = models.CharField("Envío de confirmación", max_length=20, default="not_sent")
+    confirmation_status = models.CharField("Correo al solicitante", max_length=20, default="not_sent")
     site = models.ForeignKey("wagtailcore.Site", null=True, blank=True, on_delete=models.SET_NULL)
     message = models.TextField(_("Mensaje (opcional)"), max_length=3000, blank=True)
     privacy_accepted = models.BooleanField(default=False)
@@ -144,7 +161,7 @@ class MembershipApplication(models.Model):
         "address", "phone", "identity_number", "image_consent", "directory_consent",
         "authorizations_snapshot", "email_verification", "email_confirmed_at", "confirmation_status",
         "privacy_accepted", "privacy_snapshot", "language", "notification_status",
-    )] + [FieldPanel("status"), FieldPanel("notes")]
+    )] + [FieldPanel("status"), FieldPanel("notes"), FieldPanel("retry_mail")]
 
 
     class Meta:

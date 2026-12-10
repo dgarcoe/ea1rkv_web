@@ -1,13 +1,15 @@
-# Solicitudes de socios con confirmación de correo
+# Solicitudes de socios
 
 Acceso público: `/hazte-socio/`, botón en la barra superior, presentación de la portada y pie de página. Recoge nombre, correo, dirección, teléfono y DNI/NIE obligatorios; indicativo y mensaje opcionales. Incluye dos autorizaciones independientes, opcionales y desmarcadas: imagen en fotografías/vídeos y nombre/indicativo en listados y publicaciones. Se guarda la decisión de cada casilla y el texto mostrado, junto con el aviso de privacidad.
 
-## Doble confirmación
+En Configuración → Información para nuevos socios se definen los destinatarios y, por idioma, el asunto y texto de bienvenida. Por defecto no se exige confirmación: el solicitante recibe la bienvenida sin enlaces automáticos. El club recibe aviso al guardar en ambos modos, incluso antes de verificar el correo. En Consultas para asociarse, abre la ficha, marca Reintentar envíos y guarda para recuperar fallos o avisos sin configurar. No se repiten envíos aceptados.
+
+## Doble confirmación opcional (sustituye la bienvenida)
 
 1. La persona envía el formulario y se guarda como Pendiente de confirmar.
 2. Recibe un correo con un enlace firmado y único que caduca en 48 horas. No incluye DNI, dirección ni el contenido de la solicitud.
 3. El enlace abre una pantalla donde debe pulsar Confirmar correo. Abrir la URL no modifica datos: así los escáneres automáticos del correo no confirman solicitudes.
-4. Se registra la fecha de confirmación y se avisa al club, si hay destinatario configurado. No se crea una cuenta ni se admite automáticamente al socio.
+4. Se registra la confirmación sin repetir el aviso al club. No se admite automáticamente al socio.
 
 El enlace no permite cambiar los datos. Tras confirmar no vuelve a generar avisos. Reenviar el formulario con los mismos datos dentro de 24 horas reutiliza la solicitud pendiente y genera otro enlace, invalidando el anterior. Fuera de ese plazo se crea una solicitud nueva. Se limita a un correo por dirección cada cinco minutos y se mantiene el límite por origen del formulario. Si no recibe el mensaje, debe comprobar spam y volver a enviar el formulario respetando ese intervalo.
 
@@ -34,7 +36,7 @@ En **Configuración → Información para nuevos socios → Correos para avisos 
 
 En cada grupo de idioma se pueden editar **Asunto del correo de confirmación** y **Texto del correo de confirmación**. Es texto plano y admite URLs completas para explicar servicios, cuotas o próximos pasos. Se añade siempre al final la instrucción y el enlace de confirmación con caducidad de 48 horas. Se utiliza el idioma de la solicitud. Cambiar estos textos afecta a futuros envíos, no envía campañas a solicitudes existentes.
 
-La confirmación vuelve a estar activa por defecto. Si se había puesto `MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=False` en `.env`, cambiarlo a `True`. El valor explícito del entorno prevalece. Si se desactiva de nuevo, las nuevas solicitudes se guardan sin verificar y se avisa directamente al club; un fallo del aviso no impide guardar ni muestra error al solicitante. Repeticiones de la misma solicitud no generan nuevos avisos. No se notifican retroactivamente solicitudes anteriores.
+La casilla Exigir doble confirmación por correo en Wagtail sustituye a la variable de entorno anterior.
 
 ## Resend por SMTP
 
@@ -48,7 +50,7 @@ EMAIL_USE_TLS=True
 EMAIL_HOST_USER=resend
 EMAIL_HOST_PASSWORD='REEMPLAZAR_POR_API_KEY_DE_ENVIO'
 DEFAULT_FROM_EMAIL=notificaciones@ea1rkv.com
-MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION=True
+
 WAGTAILADMIN_BASE_URL=https://ea1rkv.com
 ```
 
@@ -59,7 +61,7 @@ git pull --ff-only
 docker compose -f docker-compose.prod.external.yml -f docker-compose.telegram.yml up -d --build
 ```
 
-Mantener los demás ficheros Compose que se utilicen en el despliegue. Probar con una solicitud propia, confirmar el enlace y comprobar el aviso en todos los destinatarios. Para revisar fallos:
+Mantén los demás ficheros Compose usados en producción. Prueba ambos envíos con una dirección propia.
 
 ```bash
 docker compose -f docker-compose.prod.external.yml logs --since=15m web

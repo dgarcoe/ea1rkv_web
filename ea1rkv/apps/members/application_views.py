@@ -26,8 +26,6 @@ logger = logging.getLogger(__name__)
 def notify_application(application, config):
     if not config.notification_email or application.notification_status == "sent":
         return
-    if getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", True) and application.email_verification != "confirmed":
-        return
     # Notification contains no identity numbers, addresses or other form contents.
     url = settings.WAGTAILADMIN_BASE_URL.rstrip("/") + reverse(
         "wagtailsnippets_members_membershipapplication:edit", args=[application.pk])
@@ -57,6 +55,18 @@ def send_confirmation(application, config):
         url = settings.WAGTAILADMIN_BASE_URL.rstrip("/") + reverse("membership_confirm", args=[token])
         subject, introduction = config.confirmation_copy(application.language)
         body = introduction.strip() + "\n\n" + _("Has enviado una solicitud al radioclub. Abre este enlace y pulsa Confirmar correo. Caduca en 48 horas. Si no has enviado la solicitud, ignora este mensaje.") + "\n\n" + url
+    return deliver_applicant(application, subject, body)
+
+
+def send_welcome(application, config):
+    code = application.language.split("-")[0]
+    if code not in ("es", "gl", "en"):
+        code = "es"
+    return deliver_applicant(application, getattr(config, "welcome_subject_" + code),
+                             getattr(config, "welcome_body_" + code))
+
+
+def deliver_applicant(application, subject, body):
     try:
         from django.core.mail import get_connection
         sent = EmailMessage(subject, body, settings.DEFAULT_FROM_EMAIL, [application.email],
@@ -64,7 +74,7 @@ def send_confirmation(application, config):
         application.confirmation_status = "sent" if sent else "failed"
     except Exception:
         application.confirmation_status = "failed"
-        logger.warning("Fallo de correo de confirmación id=%s", application.pk)
+        logger.warning("Fallo de correo al solicitante id=%s", application.pk)
     application.save(update_fields=["confirmation_status"])
     return application.confirmation_status == "sent"
 
@@ -89,7 +99,7 @@ def membership_apply(request):
                 else:
                     # Ignore repeat submissions without revealing existing applicants.
                     duplicate = MembershipApplication.objects.filter(
-                        email__iexact=form.cleaned_data["email"],
+                        site=config.site, email__iexact=form.cleaned_data["email"],
                         message=form.cleaned_data["message"],
                         full_name=form.cleaned_data["full_name"],
                         address=form.cleaned_data["address"], phone=form.cleaned_data["phone"],
@@ -102,24 +112,26 @@ def membership_apply(request):
                         created_at__gte=timezone.now()-timedelta(days=1),
                     ).first()
                     mail_key = "membership-email:" + salted_hmac("membership-email", form.cleaned_data["email"].lower()).hexdigest()
-                    if getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", True) and not cache.add(mail_key, True, timeout=300):
+                    if not cache.add(mail_key, True, timeout=300):
                         form.add_error(None, _("Espera cinco minutos antes de volver a solicitar el correo de confirmación."))
                         return render_form(request, form, config, status=429)
                     if not duplicate:
                         application = form.save(commit=False)
                         application.privacy_snapshot = copy["privacy_notice"]
                         application.authorizations_snapshot = copy["image_label"] + "\n" + copy["directory_label"]
-                        application.email_verification = "pending"
+                        application.email_verification = "pending" if config.require_confirmation else "not_required"
                         application.site = config.site
                         application.language = translation.get_language() or "es"
                         application.save()
                     else:
                         application = duplicate
-                    if getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", True) and application.email_verification == "pending" and not send_confirmation(application, config):
+                    if not duplicate:
+                        transaction.on_commit(lambda: notify_application(application, config), robust=True)
+                        if application.email_verification == "not_required":
+                            send_welcome(application, config)
+                    if application.email_verification == "pending" and not send_confirmation(application, config):
                         form.add_error(None, _("Hemos guardado la solicitud, pero no se ha podido enviar la confirmación. Inténtalo de nuevo en cinco minutos o contacta con el club."))
                         return render_form(request, form, config, status=503)
-                    if not duplicate and not getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", True):
-                        transaction.on_commit(lambda: notify_application(application, config), robust=True)
                     request.session["membership_submitted"] = True
                     return redirect("membership_thanks")
             else:
@@ -144,7 +156,7 @@ def membership_thanks(request):
     if not request.session.pop("membership_submitted", False):
         return redirect("membership_apply")
     return render(request, "members/application_thanks.html", {
-        "require_confirmation": getattr(settings, "MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", True),
+        "require_confirmation": MembershipSettings.for_request(request).require_confirmation,
     })
 
 
@@ -158,15 +170,13 @@ def membership_confirm(request, token):
         with transaction.atomic():
             application = MembershipApplication.objects.select_for_update().get(
                 reference=data["reference"], confirmation_nonce=data["nonce"])
-            if application.email_verification == "legacy":
+            if application.email_verification not in ("confirmed", "pending"):
                 raise signing.BadSignature()
             confirmed = application.email_verification == "confirmed"
             if request.method == "POST" and not confirmed:
                 application.email_verification = "confirmed"
                 application.email_confirmed_at = timezone.now()
                 application.save(update_fields=["email_verification", "email_confirmed_at"])
-                config = MembershipSettings.for_site(application.site) if application.site_id else MembershipSettings.for_request(request)
-                transaction.on_commit(lambda: notify_application(application, config), robust=True)
                 confirmed = True
         response = render(request, "members/application_confirm.html", {"confirmed": confirmed})
     except (signing.BadSignature, MembershipApplication.DoesNotExist, KeyError, ValueError):
