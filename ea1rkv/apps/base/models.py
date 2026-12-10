@@ -14,6 +14,7 @@ class SocialMediaSettings(BaseSiteSetting):
     twitter = models.URLField(blank=True, help_text="Twitter/X profile URL")
     instagram = models.URLField(blank=True, help_text="Instagram profile URL")
     youtube = models.URLField(blank=True, help_text="YouTube channel URL")
+    telegram = models.URLField("Telegram", blank=True, help_text="Enlace del canal, por ejemplo https://t.me/tu_canal")
     qrz = models.URLField(blank=True, help_text="QRZ.com profile URL")
 
     panels = [
@@ -23,6 +24,7 @@ class SocialMediaSettings(BaseSiteSetting):
                 FieldPanel("twitter"),
                 FieldPanel("instagram"),
                 FieldPanel("youtube"),
+                FieldPanel("telegram"),
                 FieldPanel("qrz"),
             ],
             heading="Social Media Links",
@@ -44,7 +46,7 @@ class RadioclubSettings(BaseSiteSetting):
     )
     club_name = models.CharField(
         max_length=200,
-        default="Vigo Val Miñor Radioclub",
+        default="Unión de Radioafeccionados de Vigo-Val Miñor",
     )
     email = models.EmailField(blank=True)
     phone = models.CharField(max_length=20, blank=True)
@@ -80,3 +82,4 @@ class RadioclubSettings(BaseSiteSetting):
 
     class Meta:
         verbose_name = "Radioclub Settings"
+

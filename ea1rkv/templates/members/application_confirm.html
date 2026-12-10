@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Confirmar correo" %} · EA1RKV{% endblock %}
+{% block content %}
+<section class="container club-section" style="max-width: 800px">
+{% if invalid %}
+    <h1>{% translate "Enlace no válido o caducado" %}</h1>
+    <p>{% translate "Vuelve a enviar el formulario para recibir un nuevo enlace de confirmación." %}</p>
+    <a class="btn btn-club" href="{% url 'membership_apply' %}">{% translate "Hazte socio" %}</a>
+{% elif confirmed %}
+    <h1>{% translate "Correo confirmado" %}</h1>
+    <p>{% translate "Tu solicitud está pendiente de revisión por el club. Confirmar el correo no supone el alta como socio." %}</p>
+{% else %}
+    <h1>{% translate "Confirmar correo" %}</h1>
+    <p>{% translate "Pulsa el botón para confirmar tu dirección de correo y enviar tu solicitud al club." %}</p>
+    <form method="post">{% csrf_token %}<button type="submit" class="btn btn-club">{% translate "Confirmar correo" %}</button></form>
+{% endif %}
+</section>
+{% endblock %}
