@@ -93,9 +93,10 @@ class BlogIndexPage(Page):
 class BlogPage(Page):
     """Individual blog post."""
 
+    exclude_fields_in_copy = ["announce_telegram"]
     announce_telegram = models.BooleanField(
         "Anunciar en Telegram", default=False,
-        help_text="Sólo en la primera publicación en español. Las actualizaciones no generan anuncios.",
+        help_text="Solo en la primera publicación de esta versión del artículo. Las actualizaciones no generan anuncios.",
     )
 
     comments_enabled = models.BooleanField("Permitir comentarios", default=False)

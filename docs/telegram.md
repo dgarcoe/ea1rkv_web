@@ -42,13 +42,13 @@ Incluye los mismos ficheros Compose en futuros despliegues.
 
 ## Publicar
 
-En una entrada nueva en español, marca **Anunciar en Telegram** antes de su primera
+En cada versión nueva (español, galego o inglés), marca **Anunciar en Telegram** antes de su primera
 publicación. Guardar un borrador no envía nada. Se anuncia al publicarse realmente,
 también si lo publica el programador de Wagtail (que debe estar configurado).
 
 El mensaje incluye título, resumen, botón para leer la entrada y, cuando existe,
 la imagen de cabecera. Telegram debe poder descargar esa imagen por HTTPS.
-Las entradas privadas, gallegas e inglesas no generan anuncios. Las actualizaciones
+Las entradas privadas no generan anuncios. Cada traducción nueva empieza con la casilla desmarcada. Las actualizaciones
 y las entradas ya publicadas antes de activar la integración tampoco. El checkbox
 está desmarcado por defecto y se elige por entrada.
 

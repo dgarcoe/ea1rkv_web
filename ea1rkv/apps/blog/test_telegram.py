@@ -40,10 +40,31 @@ class TelegramTests(TestCase):
         self.publish()
         self.assertFalse(TelegramDelivery.objects.exists())
 
-    def test_translations_and_private_pages_excluded(self):
-        self.page.locale = Locale.objects.get_or_create(language_code="en")[0]
+    def test_independent_translations(self):
         self.publish()
-        self.assertFalse(TelegramDelivery.objects.exists())
+        original = self.page
+        for code in ("gl", "en"):
+            locale = Locale.objects.get_or_create(language_code=code)[0]
+            self.page = original.copy_for_translation(locale, copy_parents=True).specific
+            self.assertFalse(self.page.announce_telegram)
+            self.page.announce_telegram = code == "gl"
+            self.publish()
+            self.publish()
+        self.assertCountEqual(TelegramDelivery.objects.values_list("page__locale__language_code", flat=True), ["es", "gl"])
+
+    def test_localized_links(self):
+        for code, label in (("gl", "Ler na web"), ("en", "Read on the website")):
+            self.page.locale = Locale.objects.get_or_create(language_code=code)[0]
+            self.page.save()
+            TelegramDelivery.objects.create(page=self.page, chat_id="@test")
+            with patch.object(BlogPage, "full_url", new_callable=PropertyMock, return_value=f"https://ea1rkv.com/{code}/blog/test/"), patch(
+                "ea1rkv.apps.blog.telegram.urlopen", return_value=BytesIO(b'{"ok":true,"result":{"message_id":42}}')
+            ) as http:
+                send_pending()
+                payload = json.loads(http.call_args.args[0].data)
+                self.assertIn(label, payload["text"])
+                self.assertEqual(payload["reply_markup"]["inline_keyboard"][0][0]["text"], label)
+            TelegramDelivery.objects.all().delete()
 
     def test_private_page_not_queued(self):
         PageViewRestriction.objects.create(page=self.page, restriction_type="password", password="test")

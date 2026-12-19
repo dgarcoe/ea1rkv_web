@@ -8,17 +8,20 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.dispatch import receiver
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.html import strip_tags
 from wagtail.signals import page_published
 
 from .models import BlogPage, TelegramDelivery
 
 
+READ_LABELS = {"es": "Leer en la web", "gl": "Ler na web", "en": "Read on the website"}
+
+
 @receiver(page_published, sender=BlogPage, dispatch_uid="blog_telegram_outbox")
 def enqueue(sender, instance, **kwargs):
     if (settings.TELEGRAM_ENABLED and instance.announce_telegram
-            and instance.locale.language_code == "es"
+            and instance.locale.language_code in READ_LABELS
             and instance.first_published_at == instance.last_published_at
             and BlogPage.objects.live().public().filter(pk=instance.pk).exists()):
         TelegramDelivery.objects.get_or_create(
@@ -47,20 +50,22 @@ def send_pending(limit=20):
         delivery.attempts += 1
         try:
             page = delivery.page
-            if (not page.announce_telegram or page.locale.language_code != "es"
+            if (not page.announce_telegram or page.locale.language_code not in READ_LABELS
                     or not BlogPage.objects.live().public().filter(pk=page.pk).exists()):
                 delivery.status = "cancelled"
                 delivery.error = "Entrada retirada, privada o anuncio desactivado"
             else:
-                url = page.full_url
+                label = READ_LABELS[page.locale.language_code]
+                with translation.override(page.locale.language_code):
+                    url = page.full_url
                 if not url or urlsplit(url).scheme != "https":
                     raise ValueError("La página necesita una URL pública HTTPS en Wagtail Sites")
                 text = (f"<b>{escape(page.title[:200])}</b>\n\n"
                         f"{escape(strip_tags(page.intro)[:300])}")
                 payload = {"chat_id": delivery.chat_id, "parse_mode": "HTML",
-                           "reply_markup": {"inline_keyboard": [[{"text": "Leer en la web", "url": url}]]}}
+                           "reply_markup": {"inline_keyboard": [[{"text": label, "url": url}]]}}
                 method = "sendMessage"
-                payload["text"] = text + f'\n\n<a href="{escape(url, quote=True)}">Leer en la web</a>'
+                payload["text"] = text + f'\n\n<a href="{escape(url, quote=True)}">{label}</a>'
                 if page.header_image_id:
                     image_url = page.header_image.get_rendition("max-1280x1280").url
                     if image_url.startswith("/"):
