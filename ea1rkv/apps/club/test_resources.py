@@ -56,3 +56,28 @@ class ResourcesTests(TestCase):
         self.assertEqual(len(gl[1].tags), 2)
         self.client.force_login(get_user_model().objects.create_superuser("admin", password="test"))
         self.assertContains(self.client.get(reverse("wagtailsnippets_club_resource:add")), "Autor o fuente")
+
+    def test_document_languages(self):
+        from tempfile import TemporaryDirectory
+        from django.test import override_settings
+        from django.contrib.auth import get_user_model
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.urls import reverse
+        from wagtail.documents import get_document_model
+        from .resource_library import Resource, library_context
+        call_command("setup_radioclub", stdout=StringIO())
+        self.client.force_login(get_user_model().objects.create_superuser("docadmin", password="test"))
+        with TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            docs = [get_document_model().objects.create(title=code, file=SimpleUploadedFile(code+".pdf", b"%PDF-1.4")) for code in ("es","gl","pt")]
+            url = reverse("wagtailsnippets_club_resource:add")
+            data = {"title":"Manual", "kind":"document", "document":docs[0].pk, "document_language":"es",
+                    "visible":"on", "position":10, "versions-TOTAL_FORMS":2, "versions-INITIAL_FORMS":0,
+                    "versions-0-language":"gl", "versions-0-document":docs[1].pk, "versions-0-ORDER":1,
+                    "versions-1-language":"pt", "versions-1-document":docs[2].pk, "versions-1-ORDER":2}
+            self.assertContains(self.client.post(url, {**data, "versions-0-language":"es"}), "Ya hay un archivo")
+            self.assertEqual(self.client.post(url, data).status_code, 302)
+            self.assertEqual(Resource.objects.count(), 1)
+            self.assertEqual([x[0] for x in library_context("gl")["resources"][0].files], ["gl","es","pt"])
+            response = self.client.get(ResourcesPage.objects.get(locale__language_code="es").url)
+            for doc in docs:
+                self.assertContains(response, doc.url)

@@ -40,7 +40,12 @@
               </p>{% endif %}
               <div class="mb-3">{% for tag in item.tags.values %}<span class="badge text-bg-light">{{ tag }}</span> {% endfor %}</div>
               <div class="mt-auto">
-                {% if item.document %}<a data-document data-title="{{ item.heading }}" data-name="{{ item.document.filename }}" data-size="{{ item.document.file_size|default_if_none:'' }}" href="{{ item.document.url }}" download>{{ labels.save }}</a>{% endif %}
+                {% for language, label, file in item.files %}
+                <div class="mb-3">
+                  {% if language or item.files|length > 1 %}<strong{% if language %} lang="{{ language }}"{% endif %}>{{ label|capfirst }}</strong>{% endif %}
+                  <a data-document data-title="{{ item.heading }} · {{ label|capfirst }}" data-name="{{ file.filename }}" data-size="{{ file.file_size|default_if_none:'' }}" href="{{ file.url }}" download>{{ labels.save }}</a>
+                </div>
+                {% endfor %}
                 {% if item.url %}<a class="btn btn-outline-primary" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ labels.open }} ↗</a>{% endif %}
               </div>
             </div>

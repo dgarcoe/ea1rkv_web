@@ -2,7 +2,14 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import models
-from wagtail.admin.panels import FieldPanel, MultiFieldPanel
+from django.conf.global_settings import LANGUAGES
+from django.db.models import Prefetch
+from django.utils.translation import get_language_info
+from modelcluster.fields import ParentalKey
+from modelcluster.models import ClusterableModel
+from wagtail.admin.forms import WagtailAdminModelForm
+from wagtail.models import Orderable
+from wagtail.admin.panels import FieldPanel, MultiFieldPanel, InlinePanel
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
@@ -43,7 +50,40 @@ class ResourceTopic(models.Model):
         return self.name
 
 
-class Resource(models.Model):
+class ResourceForm(WagtailAdminModelForm):
+    def clean(self):
+        data = super().clean()
+        self.instance._has_versions = any(
+            form.is_valid() and form.cleaned_data.get("document") and not form.cleaned_data.get("DELETE")
+            for form in self.formsets["versions"].forms
+        )
+        if not (data.get("url") or data.get("document") or self.instance._has_versions):
+            self.add_error("url", "Selecciona un archivo o indica la URL del recurso.")
+        return data
+
+    def is_valid(self):
+        valid = super().is_valid()
+        if not valid:
+            return False
+        seen = set()
+        if self.cleaned_data.get("document") and self.cleaned_data.get("document_language"):
+            seen.add(self.cleaned_data["document_language"])
+        for form in self.formsets["versions"].forms:
+            data = form.cleaned_data
+            if not data or data.get("DELETE"):
+                continue
+            if data["language"] in seen:
+                form.add_error("language", "Ya hay un archivo en este idioma.")
+                valid = False
+            else:
+                seen.add(data["language"])
+        return valid
+
+
+class Resource(ClusterableModel):
+    base_form_class = ResourceForm
+    document_language = models.CharField("Idioma del archivo principal", max_length=20, choices=LANGUAGES, blank=True,
+                                         help_text="Déjalo vacío si el archivo es multilingüe o no tiene idioma.")
     title = models.CharField("Título", max_length=200)
     description = models.TextField("Comentario o descripción", blank=True)
     title_gl = models.CharField("Título en galego", max_length=200, blank=True)
@@ -62,7 +102,9 @@ class Resource(models.Model):
     visible = models.BooleanField("Mostrar en los tres idiomas al guardar", default=False)
     panels = [
         FieldPanel("title"), FieldPanel("kind"), FieldPanel("description"),
-        FieldPanel("document"), FieldPanel("url"), FieldPanel("cover"),
+        FieldPanel("document"), FieldPanel("document_language"),
+        InlinePanel("versions", label="Versión del documento", heading="Otros idiomas"),
+        FieldPanel("url"), FieldPanel("cover"),
         FieldPanel("source"), FieldPanel("source_url"),
         FieldPanel("topics", widget=forms.CheckboxSelectMultiple),
         MultiFieldPanel([FieldPanel(n) for n in ("title_gl","description_gl","title_en","description_en")],
@@ -80,8 +122,17 @@ class Resource(models.Model):
 
     def clean(self):
         super().clean()
-        if not self.url and not self.document_id:
+        if self.document_language and not self.document_id:
+            raise ValidationError({"document_language": "Selecciona primero el archivo principal."})
+        if not self.url and not self.document_id and not (self.pk and self.versions.exists()) and not getattr(self, "_has_versions", False):
             raise ValidationError("Selecciona un archivo o indica la URL del recurso.")
+
+
+class ResourceVersion(Orderable):
+    resource = ParentalKey(Resource, related_name="versions", on_delete=models.CASCADE)
+    language = models.CharField("Idioma", max_length=20, choices=LANGUAGES)
+    document = models.ForeignKey("wagtaildocs.Document", verbose_name="Archivo traducido", on_delete=models.PROTECT)
+    panels = [FieldPanel("language"), FieldPanel("document")]
 
 
 class ResourceAdmin(SnippetViewSet):
@@ -103,7 +154,7 @@ def library_context(code):
     def local(obj, field):
         return getattr(obj, f"{field}_{code}", "") or getattr(obj, field)
 
-    resources = list(Resource.objects.filter(visible=True).select_related("cover", "document").prefetch_related("topics"))
+    resources = list(Resource.objects.filter(visible=True).select_related("cover", "document").prefetch_related("topics", Prefetch("versions", queryset=ResourceVersion.objects.select_related("document"))))
     topics = {}
     for item in resources:
         item.heading = local(item, "title")
@@ -111,6 +162,15 @@ def library_context(code):
         item.category = KINDS[item.kind][index]
         item.tags = {t.pk: local(t, "name") for t in item.topics.all()}
         topics.update(item.tags)
+        files = [(v.language, v.document) for v in item.versions.all()]
+        if item.document_id:
+            files.insert(0, (item.document_language, item.document))
+        files.sort(key=lambda pair: pair[0] != code)
+        default = ("Original", "Orixinal", "Original")[index]
+        item.files = [
+            (language, get_language_info(language)["name_local"] if language else default, doc)
+            for language, doc in files
+        ]
     return {
         "resources": resources,
         "topics": sorted(topics.items(), key=lambda t: t[1].casefold()),
