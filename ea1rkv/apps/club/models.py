@@ -316,3 +316,16 @@ class CallsignMedia(Orderable):
                 errors["asset"] = "El formato no corresponde al tipo seleccionado: " + ", ".join(sorted(extensions)) + "."
         if errors:
             raise ValidationError(errors)
+
+
+class ResourcesPage(Page):
+    content = RichTextField("Contenido", blank=True, features=FEATURES)
+    content_panels = Page.content_panels + [FieldPanel("content")]
+    parent_page_types = ["home.HomePage"]
+    subpage_types = []
+    max_count_per_parent = 1
+    search_fields = Page.search_fields + [index.SearchField("content")]
+
+    class Meta:
+        verbose_name = "Recursos"
+        verbose_name_plural = "Recursos"

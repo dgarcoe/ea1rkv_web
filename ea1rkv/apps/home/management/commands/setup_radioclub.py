@@ -10,7 +10,7 @@ from wagtail.models import Locale, Page, Site
 from ea1rkv.apps.base.models import RadioclubSettings
 from ea1rkv.apps.blog.models import BlogIndexPage
 from ea1rkv.apps.events.models import EventIndexPage
-from ea1rkv.apps.club.models import CallsignsPage, ServicesPage
+from ea1rkv.apps.club.models import CallsignsPage, ResourcesPage, ServicesPage
 from ea1rkv.apps.home.default_content import CLUB_DESCRIPTION
 from ea1rkv.apps.home.models import HomePage
 from ea1rkv.apps.members.models import ClubDocumentsPage
@@ -140,6 +140,36 @@ class Command(BaseCommand):
                        if code == "gl" else "EA1RKV activities, contests, workshops and gatherings in Vigo and Val Miñor."),
             ))
             translated.save_revision().publish()
+        # Set the initial position only; respect later editorial changes.
+        resources = ResourcesPage.objects.child_of(home).first()
+        for root in [home, *home.get_translations().specific()]:
+            code = root.locale.language_code
+            if code not in {"es", "gl", "en"} or ResourcesPage.objects.child_of(root).exists():
+                continue
+            if root.pk != home.pk and not resources:
+                continue
+            slug = "resources" if code == "en" else "recursos"
+            if root.get_children().filter(slug=slug).exists():
+                self.stdout.write(self.style.WARNING(f"No se creó Recursos en {code}: ya existe {slug}."))
+                continue
+            intro = {
+                "es": "Aquí reunimos guías, documentos y enlaces útiles para practicar la radioafición en Vigo y Val Miñor.",
+                "gl": "Aquí reunimos guías, documentos e ligazóns útiles para practicar a radioafección en Vigo e no Val Miñor.",
+                "en": "Here you’ll find guides, documents and useful links for amateur radio in Vigo and Val Miñor.",
+            }[code]
+            page = ResourcesPage(title="Resources" if code == "en" else "Recursos",
+                                 slug=slug, locale=root.locale, show_in_menus=True,
+                                 content=f"<p>{intro}</p>")
+            if resources:
+                page.translation_key = resources.translation_key
+            root.add_child(instance=page)
+            page.save_revision().publish()
+            if root.pk == home.pk:
+                resources = page
+            anchor = root.get_children().filter(title__iexact="Eventos y diplomas").first()
+            anchor = anchor or CallsignsPage.objects.child_of(root).first()
+            if anchor and page.get_prev_sibling() != anchor:
+                page.move(anchor, pos="right")
         hostname = settings.WAGTAIL_SITE_HOSTNAME.strip().lower()
         if hostname:
             if not re.fullmatch(r"[a-z0-9.-]+", hostname):

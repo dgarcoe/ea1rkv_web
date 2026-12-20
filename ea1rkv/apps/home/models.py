@@ -87,6 +87,7 @@ class HomePage(Page):
     subpage_types = [
         "club.ServicesPage",
         "club.CallsignsPage",
+        "club.ResourcesPage",
         "blog.BlogIndexPage",
         "events.EventIndexPage",
         "gallery.GalleryIndexPage",
