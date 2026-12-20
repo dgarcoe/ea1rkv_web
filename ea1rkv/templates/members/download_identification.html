@@ -5,7 +5,7 @@
     <p><a href="{{ page.url }}">← Volver a la documentación</a></p>
     <h1 class="h2">Antes de descargar</h1>
     <p>Vas a descargar: <strong>{{ document.title }}</strong></p>
-    <form method="post" class="card p-4">
+    <form data-private-pdf="{{ document.display_extension|lower }}" data-title="{{ document.title }}" method="post" class="card p-4">
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
         <div class="mb-3">

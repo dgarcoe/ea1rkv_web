@@ -12,7 +12,7 @@
 {% for document in category.list %}
 <article class="card p-3 mb-3"><h3 class="h5">{{ document.title }}</h3>
 <p>{{ document.date }} · {{ document.description|linebreaksbr }}</p>
-<a href="{% url 'club_document_download' page.pk document.download_key %}">Descargar documento</a></article>
+<a data-document data-private data-size="{{ document.display_size }}" data-name="{{ document.display_extension }}" data-title="{{ document.title }}" href="{% url 'club_document_download' page.pk document.download_key %}">Descargar documento</a></article>
 {% endfor %}
 {% empty %}<p class="mt-4">Todavía no hay documentos disponibles.</p>{% endfor %}
 {% else %}

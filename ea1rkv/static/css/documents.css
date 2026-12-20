@@ -1,0 +1,19 @@
+.doc-card{display:flex;align-items:center;gap:1rem;padding:1rem;border:1px solid #cddce5;border-radius:.75rem;background:#fff;margin:1rem 0;overflow-wrap:anywhere;line-height:1.45}
+.doc-cover{display:grid;place-items:center;flex:0 0 5rem;height:6.5rem;background:#edf5fa;color:#18527a;border-radius:.35rem;font:bold .85rem system-ui;clip-path:polygon(0 0,75% 0,100% 20%,100% 100%,0 100%)}
+.doc-cover:has(canvas){clip-path:none}
+.doc-cover canvas{max-width:100%;max-height:6.5rem}
+.doc-card small{display:block;color:#546679;margin:.25rem 0}
+.doc-actions,.doc-tools,#doc-view header{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.doc-actions button,#doc-view button{border:0;border-radius:.35rem;background:#124d70;color:white;padding:.5rem .85rem}
+#doc-view{width:min(96vw,72rem);height:94dvh;max-height:96dvh;border:none;border-radius:.65rem;padding:0;color:#17364b}
+#doc-view[open]{display:flex;flex-direction:column}
+#doc-view::backdrop{background:#071d30bb}
+#doc-view header,.doc-tools{padding:.5rem 1rem;justify-content:center}
+#doc-view header{justify-content:space-between;flex-wrap:nowrap}
+#doc-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#doc-view button{font:1.4rem/1 system-ui;min-height:42px}
+#doc-view button:disabled{opacity:.45}
+.doc-sheet{flex:1;overflow:auto;background:#e6edf2;padding:12px;text-align:center}
+.doc-sheet canvas{display:block;margin:auto;max-width:none}
+.doc-sheet p:empty{display:none}
+@media(max-width:480px){.doc-card{gap:.65rem;padding:.65rem}.doc-cover{flex-basis:3.5rem}.doc-tools{gap:.3rem;padding:.4rem}}

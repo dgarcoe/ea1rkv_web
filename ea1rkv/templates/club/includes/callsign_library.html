@@ -62,7 +62,7 @@
                             <div class="ratio ratio-16x9"><iframe src="{{ item.youtube_embed_url }}" title="{{ item.title }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
                             <p class="mt-3 mb-0"><a href="{{ item.youtube_url }}" target="_blank" rel="noopener noreferrer">{% translate "Ver en YouTube (nueva pestaña)" %}</a></p>
                         {% elif item.kind == 'document' and item.asset %}
-                            <a class="btn btn-outline-primary" href="{{ item.asset.url }}" download>{% translate "Descargar documento" %}<span class="visually-hidden">: {{ item.title }}</span></a>
+                            <a class="btn btn-outline-primary" data-document data-name="{{ item.asset.filename }}" data-size="{{ item.asset.file_size|default_if_none:'' }}" data-title="{{ item.title }}" href="{{ item.asset.url }}" download>{% translate "Descargar documento" %}<span class="visually-hidden">: {{ item.title }}</span></a>
                         {% endif %}
                         {% if item.asset %}<p class="small text-muted mt-3">{{ item.asset.file_extension|upper }} · {{ item.asset.file_size|filesizeformat }}</p>{% endif %}
                         <a class="library-permalink small" href="?{{ library_query }}&amp;biblioteca_pagina={{ library_entries.number }}#medio-{{ item.pk }}">{% translate "Enlace a este contenido" %}</a>

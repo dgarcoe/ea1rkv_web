@@ -144,6 +144,8 @@ STATICFILES_FINDERS = [
 ]
 
 STATICFILES_DIRS = [PROJECT_DIR / "static"]
+if Path("/opt/pdf-assets").is_dir():
+    STATICFILES_DIRS.append(Path("/opt/pdf-assets"))
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATIC_URL = "/static/"

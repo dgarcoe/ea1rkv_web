@@ -2,6 +2,14 @@
 # Multi-stage build for smaller final image
 
 # --- Stage 1: Build ---
+FROM node:22-alpine AS pdfjs
+WORKDIR /pdf
+RUN npm pack pdfjs-dist@5.4.624 --ignore-scripts --silent > archive.txt \
+    && tar -xzf "$(cat archive.txt)" \
+    && mkdir -p assets/vendor/pdfjs \
+    && cp package/LICENSE assets/vendor/pdfjs/ \
+    && for file in pdf pdf.worker; do sed '/sourceMappingURL=/d' package/build/$file.mjs > assets/vendor/pdfjs/$file.js; done
+
 FROM python:3.12-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -22,6 +30,7 @@ COPY requirements/ requirements/
 RUN pip install --no-cache-dir -r requirements/production.txt
 
 COPY . .
+COPY --from=pdfjs /pdf/assets /opt/pdf-assets
 
 RUN django-admin compilemessages
 
@@ -51,6 +60,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
 COPY --from=builder /app /app
+COPY --from=pdfjs /pdf/assets /opt/pdf-assets
 
 RUN mkdir -p /app/media /app/staticfiles /app/privatefiles /app/backups \
     && chown -R app:app /app \

@@ -68,6 +68,19 @@ class ClubDocumentsPage(Page):
 
 
 class ClubDocument(Orderable):
+    @property
+    def display_extension(self):
+        from pathlib import Path
+        return Path(self.file.name).suffix.lower()
+
+    @property
+    def display_size(self):
+        try:
+            return self.file.size
+        except (OSError, ValueError):
+            return ""
+
+
     download_key = models.UUIDField(default=uuid.uuid4, editable=False)
     page = ParentalKey(
         ClubDocumentsPage, related_name="private_documents", on_delete=models.CASCADE
