@@ -20,6 +20,12 @@ KINDS = {
     "video": ("Vídeos", "Vídeos", "Videos"),
     "tool": ("Herramientas y calculadoras", "Ferramentas e calculadoras", "Tools and calculators"),
 }
+SECTION_NAMES = {
+    **KINDS,
+    "document": ("Documentación y manuales", "Documentación e manuais", "Documentation and manuals"),
+    "web": ("Páginas web de interés", "Páxinas web de interese", "Useful websites"),
+    "video": ("Vídeos y tutoriales", "Vídeos e titoriais", "Videos and tutorials"),
+}
 LABELS = {
     "all": ("Todos", "Todos", "All"),
     "search": ("Buscar recursos", "Buscar recursos", "Search resources"),
@@ -159,6 +165,7 @@ def library_context(code):
         "topics", Prefetch("versions", queryset=ResourceVersion.objects.filter(language=code).select_related("document"),
                            to_attr="localized_versions")
     )
+    groups = {key: [] for key in KINDS}
     topics = {}
     for item in candidates:
         files = [(v.language, v.document) for v in item.localized_versions]
@@ -167,6 +174,7 @@ def library_context(code):
         if not files and not item.url:
             continue
         resources.append(item)
+        groups[item.kind].append(item)
         item.heading = local(item, "title")
         item.comment = local(item, "description")
         item.category = KINDS[item.kind][index]
@@ -179,6 +187,8 @@ def library_context(code):
         ]
     return {
         "resources": resources,
+        "sections": [(key, SECTION_NAMES[key][index], items)
+                     for key, items in groups.items() if items],
         "topics": sorted(topics.items(), key=lambda t: t[1].casefold()),
         "types": [(key, names[index]) for key, names in KINDS.items()],
         "labels": {key: names[index] for key, names in LABELS.items()},

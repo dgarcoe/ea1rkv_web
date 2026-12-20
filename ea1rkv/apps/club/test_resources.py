@@ -50,6 +50,11 @@ class ResourcesTests(TestCase):
         self.assertContains(response, "Autor")
         self.assertContains(response, "Antenas")
         self.assertContains(response, "resources.js")
+        self.assertContains(response, 'data-section="web"', count=1)
+        self.assertNotContains(response, 'data-section="document"')
+        self.assertContains(response, "Páginas web de interés")
+        self.assertLess(response.content.index(b'data-section="web"'),
+                        response.content.index(b'data-section="tool"'))
         gl = library_context("gl")["resources"]
         self.assertEqual([r.heading for r in gl], ["Destacado primero", "Guía galega"])
         self.assertEqual(gl[1].comment, "Comentario")

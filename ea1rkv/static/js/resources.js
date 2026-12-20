@@ -2,6 +2,7 @@
   const root = document.getElementById('resources');
   const search = root.querySelector('input');
   const topics = root.querySelector('select');
+  const sections = root.querySelectorAll('[data-section]');
   const buttons = [...root.querySelectorAll('[data-kind]')];
   const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const items = [...root.querySelectorAll('[data-resource]')].map(el => ({
@@ -22,6 +23,12 @@
       }
       item.el.hidden = !match || (!!selected && item.kind !== selected);
       if (!item.el.hidden) total++;
+    }
+    for (const section of sections) {
+      const kind = section.dataset.section;
+      const count = selected && selected !== kind ? 0 : counts[kind] || 0;
+      section.hidden = count === 0;
+      section.querySelector('[data-count]').textContent = count;
     }
     for (const button of buttons) {
       const active = selected === button.dataset.kind;
