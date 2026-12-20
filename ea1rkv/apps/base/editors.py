@@ -22,7 +22,8 @@ HTML_FORMATTER = WagtailHTMLFormatter(entity_substitution=EntitySubstitution.sub
 
 
 def editor_html(value):
-    soup = BeautifulSoup(str(value or ""), "html.parser")
+    # RichText.__str__ expands references into ordinary URLs. Keep the source IDs.
+    soup = BeautifulSoup(getattr(value, "source", value) or "", "html.parser")
     for embed in soup.find_all("embed"):
         if embed.get("embedtype") == "image":
             expanded = BeautifulSoup(expand_db_html(embed.decode(formatter=HTML_FORMATTER)), "html.parser").find("img")

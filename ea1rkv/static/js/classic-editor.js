@@ -21,7 +21,7 @@
         convert_urls: false,
         paste_data_images: false,
         extended_valid_elements: 'a[href|title|linktype|id],img[src|alt|data-wagtail-image|data-wagtail-format],span[data-wagtail-media|contenteditable]',
-        content_style: 'body{font-family:system-ui,sans-serif;font-size:17px;line-height:1.65;padding:12px}img{max-width:100%;height:auto}table{border-collapse:collapse}td,th{border:1px solid #aaa;padding:8px}[data-wagtail-media]{display:block;background:#eef2f6;padding:16px}',
+        content_style: 'a[linktype=document]{background:#e4f2fc;color:#124d70;padding:3px 6px;border-radius:4px}a[linktype=document]::before{content:"📄 ";}body{font-family:system-ui,sans-serif;font-size:17px;line-height:1.65;padding:12px}img{max-width:100%;height:auto}table{border-collapse:collapse}td,th{border:1px solid #aaa;padding:8px}[data-wagtail-media]{display:block;background:#eef2f6;padding:16px}',
         setup(editor) {
           editor.ui.registry.addButton('clubimage', {
             icon: 'image', tooltip: 'Insertar imagen de la biblioteca',
@@ -37,7 +37,7 @@
             },
           });
           editor.ui.registry.addButton('clubdocument', {
-            icon: 'document-properties', tooltip: 'Insertar documento de la biblioteca',
+            icon: 'document-properties', tooltip: 'Insertar documento de la biblioteca (en un párrafo vacío se verá como tarjeta en Recursos y Blog)',
             onAction() {
               const bookmark = editor.selection.getBookmark();
               new window.DocumentChooserModal(field.dataset.documentChooser).open({}, (doc) => {

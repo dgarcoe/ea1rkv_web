@@ -97,11 +97,18 @@
     pump();
   });
   function enhance(root) {
-    root.querySelectorAll('a[data-document], [data-document-links] p > a[href*="/documents/"]').forEach(a => {
+    root.querySelectorAll('a[data-document], [data-document-links] a[href*="/documents/"]').forEach(a => {
       if (a.closest('.doc-card') || a.origin !== location.origin) return;
       const rich = !a.hasAttribute('data-document');
-      if (rich && (!a.pathname.startsWith('/documents/') || a.parentElement.children.length !== 1 ||
-          a.parentElement.textContent.trim() !== a.textContent.trim())) return;
+      if (rich) {
+        const block = a.closest('p,li,[data-document-links]');
+        if (!block || !/^\/(?:es\/|gl\/|en\/)?documents\//.test(a.pathname)) return;
+        // TinyMCE can wrap a link in bold/italic or leave a trailing break.
+        const rest = block.cloneNode(true);
+        rest.querySelector('a')?.remove();
+        if (rest.textContent.replace(/[\s\u200b]/g, '') ||
+            rest.querySelector('a,img,video,audio,iframe,table,.doc-card')) return;
+      }
       const title = a.dataset.title || a.textContent.trim();
       const ext = (a.hasAttribute('data-private') ? '.' + a.dataset.name.replace(/^\./,'') : a.dataset.name || a.pathname).match(/\.([a-z0-9]{1,8})$/i)?.[1].toUpperCase() || 'FILE';
       const card = document.createElement('span');

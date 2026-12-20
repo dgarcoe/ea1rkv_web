@@ -58,6 +58,9 @@ class ClassicEditorTests(TestCase):
             doc = get_document_model().objects.create(title='Bases', file=SimpleUploadedFile('bases.txt', b'Bases'))
             original = f'<p><a linktype="page" id="{self.home.pk}">Inicio</a> <a linktype="document" id="{doc.pk}">Bases</a></p><embed embedtype="image" id="{image.pk}" format="fullwidth" alt="Antena &quot;Vigo&quot; &amp; radio">'
             widget = ClassicRichTextWidget()
+            from wagtail.rich_text import RichText
+            reopened = BeautifulSoup(widget.format_value(RichText(original)), "html.parser")
+            self.assertEqual(reopened.find("a", linktype="document")["id"], str(doc.pk))
             result = widget.value_from_datadict({'content': editor_html(original)}, {}, 'content')
             self.assertEqual(BeautifulSoup(result, 'html.parser').embed['alt'], 'Antena "Vigo" & radio', editor_html(original) + '\n' + result)
             self.home.content = result
