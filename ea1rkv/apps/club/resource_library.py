@@ -154,18 +154,24 @@ def library_context(code):
     def local(obj, field):
         return getattr(obj, f"{field}_{code}", "") or getattr(obj, field)
 
-    resources = list(Resource.objects.filter(visible=True).select_related("cover", "document").prefetch_related("topics", Prefetch("versions", queryset=ResourceVersion.objects.select_related("document"))))
+    resources = []
+    candidates = Resource.objects.filter(visible=True).select_related("cover", "document").prefetch_related(
+        "topics", Prefetch("versions", queryset=ResourceVersion.objects.filter(language=code).select_related("document"),
+                           to_attr="localized_versions")
+    )
     topics = {}
-    for item in resources:
+    for item in candidates:
+        files = [(v.language, v.document) for v in item.localized_versions]
+        if item.document_id and item.document_language in ("", code):
+            files.append((item.document_language, item.document))
+        if not files and not item.url:
+            continue
+        resources.append(item)
         item.heading = local(item, "title")
         item.comment = local(item, "description")
         item.category = KINDS[item.kind][index]
         item.tags = {t.pk: local(t, "name") for t in item.topics.all()}
         topics.update(item.tags)
-        files = [(v.language, v.document) for v in item.versions.all()]
-        if item.document_id:
-            files.insert(0, (item.document_language, item.document))
-        files.sort(key=lambda pair: pair[0] != code)
         default = ("Original", "Orixinal", "Original")[index]
         item.files = [
             (language, get_language_info(language)["name_local"] if language else default, doc)

@@ -77,7 +77,11 @@ class ResourcesTests(TestCase):
             self.assertContains(self.client.post(url, {**data, "versions-0-language":"es"}), "Ya hay un archivo")
             self.assertEqual(self.client.post(url, data).status_code, 302)
             self.assertEqual(Resource.objects.count(), 1)
-            self.assertEqual([x[0] for x in library_context("gl")["resources"][0].files], ["gl","es","pt"])
+            self.assertEqual([x[0] for x in library_context("gl")["resources"][0].files], ["gl"])
             response = self.client.get(ResourcesPage.objects.get(locale__language_code="es").url)
-            for doc in docs:
-                self.assertContains(response, doc.url)
+            self.assertContains(response, docs[0].url)
+            for doc in docs[1:]:
+                self.assertNotContains(response, doc.url)
+            self.assertEqual(library_context("en")["resources"], [])
+            Resource.objects.update(document_language="")
+            self.assertEqual(library_context("en")["resources"][0].files[0][2], docs[0])
