@@ -329,3 +329,12 @@ class ResourcesPage(Page):
     class Meta:
         verbose_name = "Recursos"
         verbose_name_plural = "Recursos"
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        from .resource_library import library_context
+        context.update(library_context(self.locale.language_code))
+        return context
+
+
+from .resource_library import Resource, ResourceTopic  # noqa: E402,F401

@@ -1,9 +1,55 @@
 {% extends "base.html" %}
-{% load wagtailcore_tags navigation_tags %}
+{% load wagtailcore_tags navigation_tags static wagtailimages_tags %}
 {% block breadcrumbs %}{% breadcrumbs page %}{% endblock %}
 {% block content %}
 <article class="container club-section">
     <header class="blog-heading"><h1>{{ page.title }}</h1></header>
     <div class="article-body" data-document-links>{{ page.content|richtext }}</div>
+    {% if resources %}
+    <section id="resources" class="my-5">
+      <div hidden data-filters>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button type="button" class="btn btn-outline-primary active" data-kind="" aria-pressed="true">{{ labels.all }} (<span></span>)</button>
+          {% for value, name in types %}
+          <button type="button" class="btn btn-outline-primary" data-kind="{{ value }}" aria-pressed="false">{{ name }} (<span></span>)</button>
+          {% endfor %}
+        </div>
+        <div class="row g-2">
+          <div class="col-md"><input type="search" class="form-control" placeholder="{{ labels.search }}" aria-label="{{ labels.search }}"></div>
+          <div class="col-md"><select class="form-select" aria-label="{{ labels.topics }}">
+            <option value="">{{ labels.topics }}</option>
+            {% for id, name in topics %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+          </select></div>
+          <div class="col-md-auto"><button type="button" class="btn btn-link" data-reset>{{ labels.reset }}</button></div>
+        </div>
+        <p class="my-3" role="status">{{ labels.results }}: <output></output></p>
+      </div>
+      <p data-empty hidden>{{ labels.empty }}</p>
+      <div class="row g-4">
+        {% for item in resources %}
+        <div class="col-md-6 col-xl-4" data-resource="{{ item.kind }}" data-topics="{{ item.tags.keys|join:' ' }}">
+          <article class="card h-100 shadow-sm overflow-hidden text-break">
+            {% if item.cover %}{% image item.cover width-800 class="card-img-top h-auto" loading="lazy" %}{% endif %}
+            <div class="card-body d-flex flex-column p-4">
+              <div class="mb-2 small text-secondary">{% if item.featured %}<span class="badge text-bg-primary">{{ labels.featured }}</span> {% endif %}{{ item.category }}</div>
+              <h2 class="h4">{{ item.heading }}</h2>
+              {% if item.comment %}<p>{{ item.comment|linebreaksbr }}</p>{% endif %}
+              {% if item.source or item.source_url %}
+              <p class="small">{{ labels.source }}:
+                {% if item.source_url %}<a href="{{ item.source_url }}" rel="noopener noreferrer" target="_blank">{{ item.source|default:item.source_url }}</a>{% else %}{{ item.source }}{% endif %}
+              </p>{% endif %}
+              <div class="mb-3">{% for tag in item.tags.values %}<span class="badge text-bg-light">{{ tag }}</span> {% endfor %}</div>
+              <div class="mt-auto">
+                {% if item.document %}<a data-document data-title="{{ item.heading }}" data-name="{{ item.document.filename }}" data-size="{{ item.document.file_size|default_if_none:'' }}" href="{{ item.document.url }}" download>{{ labels.save }}</a>{% endif %}
+                {% if item.url %}<a class="btn btn-outline-primary" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ labels.open }} ↗</a>{% endif %}
+              </div>
+            </div>
+          </article>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    <script defer src="{% static 'js/resources.js' %}"></script>
+    {% endif %}
 </article>
 {% endblock %}
