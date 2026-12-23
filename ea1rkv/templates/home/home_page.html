@@ -20,7 +20,7 @@
                 {% if page.hero_cta_text and page.hero_cta_url %}
                 <a class="btn btn-light fw-bold d-inline-flex align-items-center px-4" href="{{ page.hero_cta_url }}">{{ page.hero_cta_text }}</a>
                 {% else %}<a class="btn btn-light fw-bold d-inline-flex align-items-center px-4" href="#radioclub">{% translate "Conoce el radioclub" %}</a>{% endif %}
-                <a class="btn btn-club" href="{% url 'membership_apply' %}">{% translate "Hazte socio" %}</a>
+                <a class="btn btn-club" href="{% url 'membership_apply' %}">{{ join_label }}</a>
             </div>
         </div>
     </div>

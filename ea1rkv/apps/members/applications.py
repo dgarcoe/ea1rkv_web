@@ -51,6 +51,7 @@ class MembershipSettings(BaseSiteSetting):
         validators=[validate_notification_emails],
         help_text="Una dirección por línea. También admite comas o punto y coma. Vacío: no enviar avisos al club.")
     privacy_notice = models.TextField("Protección de datos (galego)", default=PRIVACY_NOTICE)
+    join_label_es = models.CharField("Texto del botón de acceso al formulario", max_length=40, default="Asóciate")
     title_es = models.TextField('Título', default='Hazte socio')
     lead_es = models.TextField('Presentación', default='Comparte tu afición por la radio con nosotros. No necesitas tener indicativo para solicitar el alta.')
     instructions_es = models.TextField('Instrucciones', default='Completa tu solicitud para que la revise el radioclub. El envío no implica la admisión automática.')
@@ -60,6 +61,7 @@ class MembershipSettings(BaseSiteSetting):
     privacy_label_es = models.TextField('Casilla de lectura de privacidad', default='He leído la información de protección de datos.')
     optional_note_es = models.TextField('Nota de autorizaciones opcionales', default='Las autorizaciones de imagen y publicación del nombre son opcionales. Puedes dejarlas sin marcar.')
     privacy_notice_es = models.TextField("Protección de datos", default='Responsable: Unión de Radioafeccionados de Vigo-Val Miñor (G36783611), Rúa Camiño da Galindra 16, local 2, 36213 Vigo.\nFinalidad: gestionar la condición de persona asociada, las cuotas y la participación en las actividades de la asociación.\nLegitimación: la relación asociativa (art. 6.1.b RGPD) y, para las autorizaciones que se marquen abajo, el consentimiento (art. 6.1.a RGPD), que se puede retirar en cualquier momento.\nDestinatarios: no se ceden datos a terceros, salvo obligación legal.\nConservación: mientras se mantenga la condición de persona asociada y, después, durante los plazos legalmente exigidos.\nDerechos: acceso, rectificación, supresión, oposición, limitación y portabilidad, escribiendo a ea1rkv@ea1rkv.com. Se puede presentar reclamación ante la Agencia Española de Protección de Datos (www.aepd.es).')
+    join_label_gl = models.CharField("Texto del botón de acceso al formulario", max_length=40, default="Asóciate")
     title_gl = models.TextField('Título', default='Faite socio')
     lead_gl = models.TextField('Presentación', default='Comparte a túa afección pola radio connosco. Non precisas ter indicativo para solicitar a alta.')
     instructions_gl = models.TextField('Instrucciones', default='Completa a túa solicitude para que a revise o radioclub. O envío non implica a admisión automática.')
@@ -68,6 +70,7 @@ class MembershipSettings(BaseSiteSetting):
     directory_label_gl = models.TextField('Autorización de nombre e indicativo', default='Autorizo que o meu nome e indicativo figuren nas listaxes e publicacións da asociación.')
     privacy_label_gl = models.TextField('Casilla de lectura de privacidad', default='Lin a información de protección de datos.')
     optional_note_gl = models.TextField('Nota de autorizaciones opcionales', default='As autorizacións de imaxe e publicación do nome son opcionais. Podes deixalas sen marcar.')
+    join_label_en = models.CharField("Texto del botón de acceso al formulario", max_length=40, default="Join the club")
     title_en = models.TextField('Título', default='Join the club')
     lead_en = models.TextField('Presentación', default='Share your enthusiasm for radio with us. You do not need a callsign to apply.')
     instructions_en = models.TextField('Instrucciones', default='Complete your application for the radio club to review. Submission does not mean automatic admission.')
@@ -92,9 +95,9 @@ class MembershipSettings(BaseSiteSetting):
     require_confirmation = models.BooleanField("Exigir doble confirmación por correo", default=False,
         help_text="Si se activa, el solicitante recibe un enlace de verificación en lugar de la bienvenida. El aviso al club es inmediato en ambos casos.")
     panels = [FieldPanel("notification_email"), FieldPanel("require_confirmation"),
-        MultiFieldPanel([FieldPanel(name) for name in ['title_es', 'lead_es', 'instructions_es', 'submit_label_es', 'image_label_es', 'directory_label_es', 'privacy_label_es', 'optional_note_es', 'privacy_notice_es', 'welcome_subject_es', 'welcome_body_es', 'confirmation_subject_es', 'confirmation_body_es']], heading='Español'),
-        MultiFieldPanel([FieldPanel(name) for name in ['title_gl', 'lead_gl', 'instructions_gl', 'submit_label_gl', 'image_label_gl', 'directory_label_gl', 'privacy_label_gl', 'optional_note_gl', 'privacy_notice', 'welcome_subject_gl', 'welcome_body_gl', 'confirmation_subject_gl', 'confirmation_body_gl']], heading='Galego'),
-        MultiFieldPanel([FieldPanel(name) for name in ['title_en', 'lead_en', 'instructions_en', 'submit_label_en', 'image_label_en', 'directory_label_en', 'privacy_label_en', 'optional_note_en', 'privacy_notice_en', 'welcome_subject_en', 'welcome_body_en', 'confirmation_subject_en', 'confirmation_body_en']], heading='English'),
+        MultiFieldPanel([FieldPanel(name) for name in ['join_label_es', 'title_es', 'lead_es', 'instructions_es', 'submit_label_es', 'image_label_es', 'directory_label_es', 'privacy_label_es', 'optional_note_es', 'privacy_notice_es', 'welcome_subject_es', 'welcome_body_es', 'confirmation_subject_es', 'confirmation_body_es']], heading='Español'),
+        MultiFieldPanel([FieldPanel(name) for name in ['join_label_gl', 'title_gl', 'lead_gl', 'instructions_gl', 'submit_label_gl', 'image_label_gl', 'directory_label_gl', 'privacy_label_gl', 'optional_note_gl', 'privacy_notice', 'welcome_subject_gl', 'welcome_body_gl', 'confirmation_subject_gl', 'confirmation_body_gl']], heading='Galego'),
+        MultiFieldPanel([FieldPanel(name) for name in ['join_label_en', 'title_en', 'lead_en', 'instructions_en', 'submit_label_en', 'image_label_en', 'directory_label_en', 'privacy_label_en', 'optional_note_en', 'privacy_notice_en', 'welcome_subject_en', 'welcome_body_en', 'confirmation_subject_en', 'confirmation_body_en']], heading='English'),
     ]
 
     def notification_recipients(self):

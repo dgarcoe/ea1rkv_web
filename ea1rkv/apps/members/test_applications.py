@@ -49,6 +49,9 @@ class MembershipTests(TestCase):
         self.assertEqual(Client(enforce_csrf_checks=True).post(self.url, self.data).status_code, 403)
 
     def test_languages_and_navigation(self):
+        self.assertContains(self.client.get("/"), "Asóciate", count=3)
+        MembershipSettings.objects.update(join_label_es="Únete al club")
+        self.assertContains(self.client.get("/"), "Únete al club", count=3)
         self.assertContains(self.client.get("/gl/hazte-socio/"), "Faite socio")
         self.assertContains(self.client.get("/en/hazte-socio/"), "Join the club")
         self.assertContains(self.client.get(self.url), '/gl/hazte-socio/')

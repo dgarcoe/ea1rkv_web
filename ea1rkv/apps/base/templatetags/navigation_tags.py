@@ -115,3 +115,12 @@ def language_switcher(context):
 @register.simple_tag
 def home_label():
     return {"gl": "Inicio", "es": "Inicio", "en": "Home"}.get(get_language(), "Inicio")
+
+
+@register.simple_tag(takes_context=True)
+def membership_button(context):
+    from ea1rkv.apps.members.applications import MembershipSettings
+
+    code = (get_language() or "es").split("-")[0]
+    config = MembershipSettings.for_request(context["request"])
+    return getattr(config, f"join_label_{code}", "Asóciate")

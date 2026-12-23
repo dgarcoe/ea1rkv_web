@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="{% static 'css/documents.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
+{% membership_button as join_label %}
 <body class="{% block body_class %}{% endblock %}">
 
     <a class="skip-link" href="#main-content">{% translate "Saltar al contenido" %}</a>
