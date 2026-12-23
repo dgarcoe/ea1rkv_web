@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgid "Autorizo a publicación da miña imaxe en fotografías e vídeos das actividades da asociación, na súa web e nas súas redes sociais."
+msgstr "Autorizo la publicación de mi imagen en fotografías y vídeos de las actividades de la asociación, en su web y en sus redes sociales."
+
+msgid "Autorizo que o meu nome e indicativo figuren nas listaxes e publicacións da asociación."
+msgstr "Autorizo que mi nombre e indicativo figuren en los listados y publicaciones de la asociación."

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ copy.title }} · EA1RKV{% endblock %}
+{% block content %}
+<section class="container club-section" style="max-width: 900px">
+    <p class="eyebrow">EA1RKV · Vigo — Val Miñor</p>
+    <h1>{{ copy.title }}</h1>
+    <p class="lead">{{ copy.lead }}</p>
+    <p>{{ copy.instructions }}</p>
+    {% if form.errors %}<div class="alert alert-danger" role="alert"><strong>{% translate "Revisa los campos indicados antes de enviar." %}</strong>{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post">
+        {% csrf_token %}{{ form.website }}
+        <fieldset class="my-4">
+            <legend>{% translate "Datos personales y de contacto" %}</legend>
+            <div class="row g-3">
+            {% for field in personal_fields %}<div class="col-md-6">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}{{ field.errors }}
+            </div>{% endfor %}
+            </div>
+        </fieldset>
+        <section class="my-4" aria-labelledby="privacy-heading">
+            <h2 class="h4" id="privacy-heading">{% translate "Protección de datos" %}</h2>
+            <div class="small">{{ copy.privacy_notice|linebreaks }}</div>
+        </section>
+        <fieldset class="my-4">
+            <legend>{% translate "Privacidad" %}</legend>
+            <p>{{ copy.optional_note }}</p>
+            {% for field in consent_fields %}<div class="form-check mb-3">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>{{ field.errors }}</div>{% endfor %}
+        </fieldset>
+        <button class="btn btn-club" type="submit">{{ copy.submit_label }}</button>
+        <p class="mt-3 small">{% translate "¿Necesitas ayuda?" %} <a href="mailto:ea1rkv@ea1rkv.com">ea1rkv@ea1rkv.com</a></p>
+    </form>
+</section>
+{% endblock %}

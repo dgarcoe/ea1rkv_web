@@ -1,0 +1,11 @@
+{% load static %}
+<dialog id="doc-view" aria-labelledby="doc-title">
+  <header><strong id="doc-title"></strong><button type="button" data-close>×</button></header>
+  <div class="doc-tools">
+    <button type="button" data-prev>‹</button><output></output><button type="button" data-next>›</button>
+    <button type="button" data-minus>−</button><button type="button" data-plus>+</button>
+    <a download></a>
+  </div>
+  <div class="doc-sheet"><p role="status"></p><canvas></canvas></div>
+</dialog>
+<script defer src="{% static 'js/documents.js' %}" data-lib="{% static 'vendor/pdfjs/pdf.js' %}" data-worker="{% static 'vendor/pdfjs/pdf.worker.js' %}"></script>
