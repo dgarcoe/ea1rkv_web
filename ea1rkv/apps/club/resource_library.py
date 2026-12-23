@@ -105,7 +105,11 @@ class Resource(ClusterableModel):
     cover = models.ForeignKey("wagtailimages.Image", verbose_name="Portada", blank=True, null=True, on_delete=models.SET_NULL)
     featured = models.BooleanField("Destacado", default=False)
     position = models.PositiveIntegerField("Orden", default=100, help_text="Los números menores aparecen primero dentro de cada grupo.")
-    visible = models.BooleanField("Mostrar en los tres idiomas al guardar", default=False)
+    visible = models.BooleanField(
+        "Publicación", default=True,
+        choices=[(True, "Automática según el idioma de los archivos"), (False, "Oculto")],
+        help_text="Los documentos solo aparecen en su idioma. Los archivos sin idioma y los recursos con solo URL aparecen en todas las lenguas.",
+    )
     panels = [
         FieldPanel("title"), FieldPanel("kind"), FieldPanel("description"),
         FieldPanel("document"), FieldPanel("document_language"),
@@ -162,16 +166,16 @@ def library_context(code):
 
     resources = []
     candidates = Resource.objects.filter(visible=True).select_related("cover", "document").prefetch_related(
-        "topics", Prefetch("versions", queryset=ResourceVersion.objects.filter(language=code).select_related("document"),
-                           to_attr="localized_versions")
+        "topics", Prefetch("versions", queryset=ResourceVersion.objects.select_related("document"),
+                           to_attr="all_versions")
     )
     groups = {key: [] for key in KINDS}
     topics = {}
     for item in candidates:
-        files = [(v.language, v.document) for v in item.localized_versions]
+        files = [(v.language, v.document) for v in item.all_versions if v.language == code]
         if item.document_id and item.document_language in ("", code):
             files.append((item.document_language, item.document))
-        if not files and not item.url:
+        if not files and (item.document_id or item.all_versions or not item.url):
             continue
         resources.append(item)
         groups[item.kind].append(item)

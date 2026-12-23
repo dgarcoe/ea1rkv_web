@@ -42,7 +42,7 @@ class ResourcesTests(TestCase):
         item.full_clean()
         item.save()
         item.topics.set(ResourceTopic.objects.filter(name__in=["Antenas", "CW"]))
-        Resource.objects.create(title="Oculto", kind="web", url=item.url)
+        Resource.objects.create(title="Oculto", kind="web", url=item.url, visible=False)
         Resource.objects.create(title="Destacado primero", kind="tool", url=item.url,
                                 featured=True, visible=True, position=500)
         response = self.client.get(page.url)
@@ -76,7 +76,7 @@ class ResourcesTests(TestCase):
             docs = [get_document_model().objects.create(title=code, file=SimpleUploadedFile(code+".pdf", b"%PDF-1.4")) for code in ("es","gl","pt")]
             url = reverse("wagtailsnippets_club_resource:add")
             data = {"title":"Manual", "kind":"document", "document":docs[0].pk, "document_language":"es",
-                    "visible":"on", "position":10, "versions-TOTAL_FORMS":2, "versions-INITIAL_FORMS":0,
+                    "visible":"True", "position":10, "versions-TOTAL_FORMS":2, "versions-INITIAL_FORMS":0,
                     "versions-0-language":"gl", "versions-0-document":docs[1].pk, "versions-0-ORDER":1,
                     "versions-1-language":"pt", "versions-1-document":docs[2].pk, "versions-1-ORDER":2}
             self.assertContains(self.client.post(url, {**data, "versions-0-language":"es"}), "Ya hay un archivo")
@@ -88,5 +88,10 @@ class ResourcesTests(TestCase):
             for doc in docs[1:]:
                 self.assertNotContains(response, doc.url)
             self.assertEqual(library_context("en")["resources"], [])
-            Resource.objects.update(document_language="")
+            Resource.objects.update(url="https://example.org/manual")
+            self.assertFalse(library_context("en")["resources"])
+            self.assertTrue(Resource().visible)
+            Resource.objects.update(visible=False)
+            self.assertFalse(library_context("gl")["resources"])
+            Resource.objects.update(visible=True, document_language="")
             self.assertEqual(library_context("en")["resources"][0].files[0][2], docs[0])

@@ -2,7 +2,7 @@
 
 En Wagtail → Biblioteca de recursos, añade una ficha por recurso. Indica título y tipo, y selecciona un documento de Wagtail o escribe una URL HTTP/HTTPS. Puedes incluir ambos. Usa el enlace oficial para aplicaciones externas. La fuente original tiene su propio enlace independiente del acceso al recurso.
 
-Selecciona las temáticas, añade comentario, portada, autor y traducciones opcionales. Marca «Mostrar en los tres idiomas al guardar» cuando esté listo. Al guardar se actualizan las tres páginas públicas; no hace falta volver a publicarlas. Las traducciones vacías usan el español. Los destacados van primero; dentro de cada grupo se ordena de menor a mayor y después por título.
+Selecciona las temáticas, añade comentario, portada, autor y traducciones opcionales. La publicación automática viene seleccionada en fichas nuevas. Las fichas ocultas siguen ocultas hasta elegir «Automática según el idioma de los archivos». Una URL adicional no amplía los idiomas de los documentos. Sin archivos, el enlace aparece en los tres idiomas. Las traducciones vacías usan el español. Los destacados van primero; dentro de cada grupo se ordena de menor a mayor y después por título.
 
 En Fragmentos → Temáticas de recursos puedes editar las diez iniciales o crear otras. Solo se ofrecen en la web las que tienen fichas visibles. Ocultar una ficha no restringe el acceso al archivo: usa la documentación privada para actas.
 
