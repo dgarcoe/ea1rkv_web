@@ -229,3 +229,8 @@ SESSION_COOKIE_SECURE = False
 
 # Verify applicant email before notifying the club; can be disabled explicitly.
 MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION = os.environ.get("MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION", "True").lower() == "true"
+
+# Separate from editorial authentication and the shared document password.
+MEMBER_SCIM_ENABLED = os.getenv("MEMBER_SCIM_ENABLED", "").lower() == "true"
+MEMBER_SCIM_ISSUER = os.getenv("MEMBER_SCIM_ISSUER", "").strip()
+MEMBER_SCIM_TOKEN = os.getenv("MEMBER_SCIM_TOKEN", "").strip()

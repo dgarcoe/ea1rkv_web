@@ -18,6 +18,7 @@ from ea1rkv.apps.members.views import download
 from ea1rkv.apps.members.application_views import membership_apply, membership_thanks, membership_confirm
 
 urlpatterns = [
+    path("integraciones/scim/v2/", include("ea1rkv.apps.members.scim")),
     path("club-files/<int:page_id>/<uuid:document_id>/", download, name="club_document_download"),
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),

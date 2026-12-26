@@ -165,3 +165,23 @@ class Member(Orderable):
 
     def __str__(self):
         return f"{self.callsign} - {self.name}"
+
+
+class MemberIdentity(models.Model):
+    """Directory projection only. Never grants Wagtail permissions."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    issuer = models.URLField()
+    uid = models.CharField(max_length=64)
+    username = models.CharField(max_length=150)
+    email = models.EmailField(blank=True)
+    active = models.BooleanField(default=False)
+    access_version = models.PositiveBigIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["issuer", "uid"], name="member_directory_uid"),
+            models.UniqueConstraint(
+                models.functions.Lower("username"), "issuer", name="member_directory_name"
+            ),
+        ]
