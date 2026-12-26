@@ -13,7 +13,8 @@ from django.urls import re_path
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 
-from .models import MemberIdentity
+from .models import BlogIdentity, MemberIdentity
+from .blog_roles import ROLES, apply_role
 
 CORE = "urn:ietf:params:scim:schemas:core:2.0:"
 MSG = "urn:ietf:params:scim:api:messages:2.0:"
@@ -30,6 +31,7 @@ def error(status, detail):
 
 def resource(member):
     return {
+        **({"userType": member.role} if isinstance(member, BlogIdentity) else {}),
         "schemas": [USER], "id": str(member.pk), "externalId": member.uid,
         "userName": member.username, "active": member.active,
         "emails": [{"value": member.email, "primary": True}] if member.email else [],
@@ -59,7 +61,7 @@ def users(query, params):
     return listing([resource(m) for m in page], total, start)
 
 
-def attributes(data):
+def attributes(data, blog):
     uid = data["externalId"]
     name = data["userName"].strip()
     active = data["active"]
@@ -73,7 +75,11 @@ def attributes(data):
     if (not re.fullmatch("[0-9a-f]{64}", uid) or not name or len(name) > 150
             or not isinstance(active, bool) or "\x00" in name):
         raise ValueError
-    return dict(uid=uid, username=name, active=active, email=email)
+    fields = dict(uid=uid, username=name, active=active, email=email)
+    if blog:
+        role = data.get("userType", "")
+        fields["role"] = role if role in ROLES else ""
+    return fields
 
 
 def patch_active(data):
@@ -99,31 +105,40 @@ def sync(request, query, pk):
     data = {} if method == "DELETE" else json.loads(request.body)
     if not isinstance(data, dict):
         raise ValueError
+    blog = query.model is BlogIdentity
     if not pk:
-        fields = attributes(data)
+        fields = attributes(data, blog)
         member, created = query.select_for_update().get_or_create(
             issuer=settings.MEMBER_SCIM_ISSUER, uid=fields["uid"], defaults=fields
         )
         if not created and any(getattr(member, k) != v for k, v in fields.items()):
             return error(409, "Existing identity; use PUT")
+        if created and blog:
+            apply_role(member)
         result = reply(resource(member), 201 if created else 200)
         result["Location"] = request.build_absolute_uri(request.path.rstrip("/") + "/" + str(member.pk))
         return result
 
     member = query.select_for_update().get(pk=UUID(pk))
     was_active = member.active
+    old_role = getattr(member, "role", None)
     if method == "PUT":
-        fields = attributes(data)
+        fields = attributes(data, blog)
         if fields["uid"] != member.uid:
             return error(409, "Immutable externalId")
+        if blog:
+            member.role = fields["role"]
         member.username = fields["username"]
         member.email = fields["email"]
         member.active = fields["active"]
     else:
         member.active = False if method == "DELETE" else patch_active(data)
-    if was_active != member.active:
+    changed = was_active != member.active or (blog and old_role != member.role)
+    if changed:
         member.access_version += 1
     member.save()
+    if blog and (changed or method == "PUT"):
+        apply_role(member, changed)
     return HttpResponse(status=204) if method == "DELETE" else reply(resource(member))
 
 
@@ -150,16 +165,23 @@ def discovery(kind):
 
 @csrf_exempt
 @never_cache
-def endpoint(request, kind, pk=None):
+def endpoint(request, kind, pk=None, blog=False):
     token = settings.MEMBER_SCIM_TOKEN
-    if not settings.MEMBER_SCIM_ENABLED or not settings.MEMBER_SCIM_ISSUER or len(token) < 32:
+    enabled = settings.MEMBER_SCIM_ENABLED
+    if blog:
+        enabled = settings.BLOG_SCIM_ENABLED
+        if settings.BLOG_SCIM_TOKEN == token:
+            return HttpResponse(status=404)
+        token = settings.BLOG_SCIM_TOKEN
+    if not enabled or not settings.MEMBER_SCIM_ISSUER or len(token) < 32:
         return HttpResponse(status=404)
     if not secrets.compare_digest(request.headers.get("Authorization", "").encode(),
                                   ("Bearer " + token).encode()):
         result = error(401, "Unauthorized")
         result["WWW-Authenticate"] = "Bearer"
         return result
-    query = MemberIdentity.objects.filter(issuer=settings.MEMBER_SCIM_ISSUER)
+    model = BlogIdentity if blog else MemberIdentity
+    query = model.objects.filter(issuer=settings.MEMBER_SCIM_ISSUER)
     try:
         if kind != "Users":
             return discovery(kind) if request.method == "GET" else error(405, "Read only")
@@ -168,7 +190,7 @@ def endpoint(request, kind, pk=None):
         if request.method not in (("PUT", "PATCH", "DELETE") if pk else ("POST",)):
             return error(405, "Unsupported method")
         return sync(request, query, pk)
-    except MemberIdentity.DoesNotExist:
+    except model.DoesNotExist:
         return error(404, "Unknown identity")
     except IntegrityError:
         return error(409, "Identity conflict")

@@ -234,3 +234,6 @@ MEMBERSHIP_REQUIRE_EMAIL_CONFIRMATION = os.environ.get("MEMBERSHIP_REQUIRE_EMAIL
 MEMBER_SCIM_ENABLED = os.getenv("MEMBER_SCIM_ENABLED", "").lower() == "true"
 MEMBER_SCIM_ISSUER = os.getenv("MEMBER_SCIM_ISSUER", "").strip()
 MEMBER_SCIM_TOKEN = os.getenv("MEMBER_SCIM_TOKEN", "").strip()
+
+BLOG_SCIM_ENABLED = os.getenv("BLOG_SCIM_ENABLED", "").lower() == "true"
+BLOG_SCIM_TOKEN = os.getenv("BLOG_SCIM_TOKEN", "").strip()

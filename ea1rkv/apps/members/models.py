@@ -167,7 +167,7 @@ class Member(Orderable):
         return f"{self.callsign} - {self.name}"
 
 
-class MemberIdentity(models.Model):
+class DirectoryIdentity(models.Model):
     """Directory projection only. Never grants Wagtail permissions."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -179,9 +179,27 @@ class MemberIdentity(models.Model):
     access_version = models.PositiveBigIntegerField(default=1)
 
     class Meta:
+        abstract = True
+
+
+class MemberIdentity(DirectoryIdentity):
+    class Meta:
         constraints = [
             models.UniqueConstraint(fields=["issuer", "uid"], name="member_directory_uid"),
             models.UniqueConstraint(
                 models.functions.Lower("username"), "issuer", name="member_directory_name"
+            ),
+        ]
+
+
+class BlogIdentity(DirectoryIdentity):
+    user = models.OneToOneField("auth.User", on_delete=models.PROTECT, null=True)
+    role = models.CharField(max_length=32, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["issuer", "uid"], name="blog_directory_uid"),
+            models.UniqueConstraint(
+                models.functions.Lower("username"), "issuer", name="blog_directory_name"
             ),
         ]
