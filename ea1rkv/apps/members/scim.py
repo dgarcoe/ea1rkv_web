@@ -115,6 +115,9 @@ def sync(request, query, pk):
             return error(409, "Existing identity; use PUT")
         if created and blog:
             apply_role(member)
+        if not blog and member.active:
+            from .admissions import synced
+            transaction.on_commit(lambda: synced(member.uid))
         result = reply(resource(member), 201 if created else 200)
         result["Location"] = request.build_absolute_uri(request.path.rstrip("/") + "/" + str(member.pk))
         return result
@@ -137,6 +140,9 @@ def sync(request, query, pk):
     if changed:
         member.access_version += 1
     member.save()
+    if not blog and member.active:
+        from .admissions import synced
+        transaction.on_commit(lambda: synced(member.uid))
     if blog and (changed or method == "PUT"):
         apply_role(member, changed)
     return HttpResponse(status=204) if method == "DELETE" else reply(resource(member))

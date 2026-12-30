@@ -1,0 +1,9 @@
+# Asóciate → Solicitudes de alta
+
+En pruebas, completar primero [Cuentas y permisos](junta-authentik.md), migrar hasta members.0017 y configurar WAGTAILADMIN_BASE_URL con el origen HTTPS del piloto, CLUB_ACTIVATION_URL con la recuperación de Authentik y correo de prueba. Se requieren CLUB_PORTAL y CLUB_DIRECTORY_ENABLED. Solo acceden los UID de junta.
+
+1. Abrir Área de socios → Solicitudes de alta. Aparecen solicitudes pendientes y contactadas del sitio. Los registros antiguos sin verificar y los correos pendientes no se admiten. Si la verificación automática es opcional, verificar igualmente identidad y correo antes de marcar la casilla.
+2. Asignar número positivo y usuario. Si ya hay cuenta sincronizada con ese correo, elegirla y confirmar su nombre de usuario exacto. Si existe solo en QuendAward, conceder primero Área de socios en Cuentas y permisos y esperar SCIM. No se vincula por correo automáticamente.
+3. Aprobar. La creación remota solicita solo el grupo de socios. El número queda reservado durante la sincronización. La ficha se crea cuando llega el UID activo con nombre de usuario y correo coincidentes. Se copian nombre, indicativo, teléfono y dirección; la solicitud conserva los consentimientos y el DNI. Wagtail la ve como cerrada.
+4. Si queda pendiente, revisar el proveedor SCIM y pulsar Reintentar tras corregirlo. Si la creación remota es incierta, comprobar primero la cuenta en Authentik. En estado de revisión hay que sincronizar y vincular explícitamente; si no se creó, usar Cuentas y permisos. No repetir altas manuales con otro número. Una operación interrumpida en creating o sending requiere comprobación técnica antes de reanudarla.
+5. La bienvenida de admisión es independiente del acuse de recibo editable. Incluye número, usuario, enlace al portal y, si está configurado, enlace a recuperación. Reintentar un envío fallido no crea otra ficha. Enviado indica aceptación del backend de correo, no llegada al buzón.

@@ -106,8 +106,17 @@ class Admission(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         field = self.fields["identity"]
-        field.queryset = identities().filter(clubprofile=None).order_by("username")
         field.label_from_instance = lambda obj: obj.username
+        from .models import AdmissionRequest
+        reserved = AdmissionRequest.objects.filter(state="waiting").values("uid")
+        field.queryset = identities().filter(clubprofile=None).exclude(uid__in=reserved).order_by("username")
+
+    def clean_number(self):
+        from .models import AdmissionRequest
+        number = self.cleaned_data["number"]
+        if AdmissionRequest.objects.filter(number=number).exists():
+            raise forms.ValidationError("N.º reservado")
+        return number
 
 
 @transaction.atomic
@@ -128,7 +137,7 @@ def toggle(actor, pk):
 def dispatch(request, section):
     from .portal_labels import labels
 
-    if section not in ("home", "profile", "documents", "board", "directory"):
+    if section not in ("home", "profile", "documents", "board", "directory", "applications"):
         raise Http404
     post = request.method == "POST"
     data = request.POST if post else None
@@ -148,7 +157,14 @@ def dispatch(request, section):
     board = member.uid in settings.CLUB_BOARD_UIDS
     ctx.update(member=member, profile=profile, board=board)
     ctx["directory_enabled"] = settings.CLUB_DIRECTORY_ENABLED
-    if section == "directory":
+    if section == "applications":
+        if not board or not settings.CLUB_DIRECTORY_ENABLED:
+            return HttpResponseForbidden()
+        from .admissions import requests_view
+        response = requests_view(request, member, ctx)
+        if response is not None:
+            return response
+    elif section == "directory":
         if not board or not settings.CLUB_DIRECTORY_ENABLED:
             return HttpResponseForbidden()
         from .directory import directory

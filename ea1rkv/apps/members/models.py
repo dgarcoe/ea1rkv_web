@@ -230,3 +230,14 @@ class DirectoryEvent(models.Model):
     action = models.CharField(max_length=32)
     result = models.CharField(max_length=16, default="pending")
     created = models.DateTimeField(auto_now_add=True)
+
+
+class AdmissionRequest(models.Model):
+    application = models.OneToOneField(MembershipApplication, on_delete=models.PROTECT)
+    actor = models.ForeignKey(MemberIdentity, on_delete=models.PROTECT)
+    number = models.PositiveIntegerField(unique=True)
+    username = models.CharField(max_length=150)
+    uid = models.CharField(max_length=64, unique=True, null=True)
+    profile = models.OneToOneField(ClubProfile, null=True, on_delete=models.PROTECT)
+    state = models.CharField(max_length=20, default="creating")
+    created = models.DateTimeField(auto_now_add=True)
