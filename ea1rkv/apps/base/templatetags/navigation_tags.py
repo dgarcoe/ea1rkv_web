@@ -116,6 +116,10 @@ def language_switcher(context):
             match = context["request"].resolver_match
             with override(code):
                 url = reverse(match.url_name, kwargs=match.kwargs)
+                if match.kwargs.get("section") == "record":
+                    key = context["request"].GET.get("id", "")
+                    if key.isdecimal():
+                        url += "?id=" + key
         elif not page and getattr(context.get("request"), "resolver_match", None) and context["request"].resolver_match.url_name in ("membership_apply", "membership_thanks"):
             from django.urls import reverse
             with override(code):

@@ -54,7 +54,9 @@ def complete(pk):
             or app.email_verification not in ("confirmed", "not_required")):
         raise directory.Problem("conflict")
     row.profile = ClubProfile.objects.create(identity=identity, name=app.full_name,
-        number=row.number, callsign=app.callsign, phone=app.phone, address=app.address)
+        number=row.number, callsign=app.callsign, phone=app.phone, address=app.address,
+        identity_number=app.identity_number, image_consent=app.image_consent,
+        directory_consent=app.directory_consent)
     PortalEvent.objects.create(actor=row.actor, subject=row.profile, action="admit")
     app.status = "closed"
     app.save(update_fields=["status"])

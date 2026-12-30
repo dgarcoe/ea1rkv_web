@@ -1,0 +1,20 @@
+.club-portal {--ink:#123955;--sea:#006b75;overflow-wrap:anywhere}
+.club-portal .card,.p-tiles a,.p-links {border:1px solid #d6e4ea;border-radius:1rem;background:#fff;margin-bottom:1rem}
+.p-links {padding:.6rem;gap:.22rem}
+.p-links .list-group-item {border:0;border-radius:.65rem;color:var(--ink);text-decoration:none;padding:.75rem}
+.p-links i {margin-right:.4rem}
+.p-links small {padding:.8rem .75rem .25rem;color:var(--sea);font-weight:bold}
+.p-links [aria-current],.p-links a:hover,.p-tiles a:hover,.p-chip {background:#e2f5f3;color:#07565c}
+.p-banner {padding:clamp(1.3rem,4vw,2.4rem);color:white;background:repeating-radial-gradient(circle at 96% 120%,transparent 0 26px,#ffffff14 27px 28px),linear-gradient(115deg,#112f50,#006870);border-radius:1rem;margin:0 0 1.3rem}
+.p-banner h2 {color:white;margin:.6rem 0;font-size:clamp(1.7rem,4vw,2.7rem)}
+.p-banner small {letter-spacing:.08em;text-transform:uppercase}
+.p-tiles,.p-search {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.8rem;margin-bottom:1rem}
+.p-tiles a {padding:1.15rem;color:var(--ink);text-decoration:none;font-weight:bold;margin:0}
+.p-tiles :is(i,strong,small) {display:block}
+.p-tiles :is(i,strong) {font-size:1.65rem;color:var(--sea)}
+.p-tiles small {font-weight:400}
+.club-portal summary {font-weight:600;color:var(--ink);cursor:pointer}
+.club-portal details[open] summary {margin-bottom:1rem}
+.p-chip {border-radius:1rem;padding:.2rem .55rem;display:inline-block}
+.club-portal input[type=checkbox] {width:1.1rem;height:1.1rem;accent-color:var(--sea);vertical-align:middle}
+@media(max-width:991px){.p-links {display:grid;grid-template-columns:1fr 1fr}.p-links small {grid-column:1/-1}.p-links .list-group-item {padding:.55rem;font-size:.94rem}}

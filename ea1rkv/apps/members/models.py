@@ -213,6 +213,12 @@ class ClubProfile(models.Model):
     phone = models.CharField(max_length=32, blank=True)
     address = models.CharField(max_length=250, blank=True)
     admitted = models.DateField(auto_now_add=True)
+    identity_number = models.CharField(max_length=30, blank=True)
+    birth_date = models.DateField(null=True, blank=True)
+    locator = models.CharField(max_length=8, blank=True)
+    image_consent = models.BooleanField(default=False)
+    directory_consent = models.BooleanField(default=False)
+    departed = models.DateField(null=True, blank=True)
     enabled = models.BooleanField(default=True)
 
 
@@ -221,6 +227,7 @@ class PortalEvent(models.Model):
     subject = models.ForeignKey(ClubProfile, on_delete=models.PROTECT)
     action = models.CharField(max_length=32)
     document_key = models.UUIDField(null=True)
+    details = models.JSONField(default=dict)
     created = models.DateTimeField(auto_now_add=True)
 
 
@@ -241,3 +248,9 @@ class AdmissionRequest(models.Model):
     profile = models.OneToOneField(ClubProfile, null=True, on_delete=models.PROTECT)
     state = models.CharField(max_length=20, default="creating")
     created = models.DateTimeField(auto_now_add=True)
+
+
+class ProfileChange(models.Model):
+    profile = models.OneToOneField(ClubProfile, on_delete=models.CASCADE)
+    changes = models.JSONField()
+    requested = models.DateTimeField(auto_now=True)

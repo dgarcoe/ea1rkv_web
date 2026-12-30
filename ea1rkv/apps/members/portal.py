@@ -34,7 +34,7 @@ def current(request):
         return None
     profile = getattr(member, "clubprofile", None)
     if profile:
-        return member if profile.enabled else None
+        return member if profile.enabled and not profile.departed else None
     return member if member.uid in settings.CLUB_BOARD_UIDS else None
 
 
@@ -92,12 +92,6 @@ def signout(request):
     request.session.cycle_key()
 
 
-class Contact(forms.ModelForm):
-    class Meta:
-        model = ClubProfile
-        fields = ["phone", "address"]
-
-
 class Admission(forms.ModelForm):
     class Meta:
         model = ClubProfile
@@ -123,7 +117,7 @@ class Admission(forms.ModelForm):
 def toggle(actor, pk):
     profile = get_object_or_404(ClubProfile.objects.select_for_update(),
                                 pk=pk, identity__issuer=settings.MEMBER_SCIM_ISSUER)
-    if profile.identity.uid in settings.CLUB_BOARD_UIDS:
+    if profile.departed or profile.identity.uid in settings.CLUB_BOARD_UIDS:
         return HttpResponseForbidden()
     identity = MemberIdentity.objects.select_for_update().get(pk=profile.identity_id)
     identity.access_version += 1
@@ -137,7 +131,7 @@ def toggle(actor, pk):
 def dispatch(request, section):
     from .portal_labels import labels
 
-    if section not in ("home", "profile", "documents", "board", "directory", "applications"):
+    if section not in ("home", "profile", "documents", "board", "directory", "applications", "record"):
         raise Http404
     post = request.method == "POST"
     data = request.POST if post else None
@@ -157,7 +151,17 @@ def dispatch(request, section):
     board = member.uid in settings.CLUB_BOARD_UIDS
     ctx.update(member=member, profile=profile, board=board)
     ctx["directory_enabled"] = settings.CLUB_DIRECTORY_ENABLED
-    if section == "applications":
+    from .profiles import record, status
+    population = ClubProfile.objects.filter(identity__issuer=settings.MEMBER_SCIM_ISSUER)
+    if board:
+        ctx["reviews"] = population.filter(profilechange__isnull=False).count()
+        ctx["total"] = population.filter(departed=None, enabled=True, identity__active=True).count()
+        ctx["former"] = population.exclude(departed=None).count()
+    if section in ("profile", "record"):
+        response = record(request, member, ctx, section == "record")
+        if response is not None:
+            return response
+    elif section == "applications":
         if not board or not settings.CLUB_DIRECTORY_ENABLED:
             return HttpResponseForbidden()
         from .admissions import requests_view
@@ -188,19 +192,26 @@ def dispatch(request, section):
         q = request.GET.get("q", "").strip()[:100]
         rows = ClubProfile.objects.select_related("identity").filter(
             identity__issuer=settings.MEMBER_SCIM_ISSUER).order_by("number")
+        filters = {
+            "requested": Q(profilechange__isnull=False),
+            "left": Q(departed__isnull=False),
+            "active": Q(departed=None, enabled=True, identity__active=True),
+            "suspended": Q(departed=None) & (Q(enabled=False) | Q(identity__active=False)),
+        }
+        selected = request.GET.get("filter", "")
+        if selected in filters:
+            rows = rows.filter(filters[selected])
         if q:
-            rows = rows.filter(Q(name__icontains=q) | Q(callsign__icontains=q) |
-                               Q(identity__username__icontains=q))
+            search = Q(name__icontains=q) | Q(callsign__icontains=q) | Q(identity__username__icontains=q)
+            if q.isdecimal() and len(q) <= 9:
+                search |= Q(number=int(q))
+            rows = rows.filter(search)
+        ctx.update(filters=[(key, text[key]) for key in filters], selected=selected)
+        rows = rows.select_related("profilechange")
         ctx.update(rows=Paginator(rows, 25).get_page(request.GET.get("p")), q=q,
                    form=form, protected=settings.CLUB_BOARD_UIDS)
-    elif section == "profile" and profile:
-        form = Contact(data, instance=profile)
-        if post and form.is_valid():
-            with transaction.atomic():
-                profile.save(update_fields=["phone", "address"])
-                PortalEvent.objects.create(actor=member, subject=profile, action="contact")
-            return redirect(request.path + "?ok=1")
-        ctx["form"] = form
+        for row in ctx["rows"]:
+            row.status_label = status(row, text)
     elif section == "documents" and profile:
         pages = ClubDocumentsPage.objects.live().public().exclude(live_revision=None)
         page = pages.filter(locale__language_code=get_language()).first() or pages.first()

@@ -1,0 +1,9 @@
+# Fichas y panel de la junta
+
+En la rama piloto, aplicar las migraciones hasta members.0018, actualizar los estáticos y seguir portal-socios.md. La migración recupera DNI y autorizaciones de las altas vinculadas a Asóciate. Las fichas manuales no tienen autorizaciones concedidas por defecto. El directorio público no se alimenta automáticamente.
+
+- Mi perfil: teléfono, dirección y locator se guardan directamente. Las dos autorizaciones son independientes y se pueden retirar. La solicitud de alta conserva la declaración inicial; consultar siempre la ficha actual antes de publicar datos o fotografías.
+- Datos personales: al solicitar cambios de nombre, indicativo, DNI/NIE o nacimiento, se conserva la ficha vigente hasta la decisión de la junta. Solo se permite una solicitud pendiente por ficha. El solicitante puede cancelarla. El usuario y el correo siguen gestionados en Authentik.
+- Junta: filtrar Cambios pendientes, abrir una ficha y comparar cada campo. No se puede aprobar la propia solicitud ni conceder autorizaciones en nombre de otra persona. El historial recoge campos modificados, decisiones y autorizaciones sin duplicar los valores de DNI, domicilio o teléfono.
+- Suspensión: temporal, solo para el portal. Baja: confirmar con el número de socio, cancelar propuestas pendientes, retirar ambas autorizaciones y cerrar el acceso. La reincorporación conserva número y fecha del alta original y exige nuevo login. La cuenta debe estar activa en el directorio. La junta debe revisar también los grupos externos en Cuentas y permisos. Para tramitar una baja de la propia junta, retirar antes su UID de CLUB_BOARD_UIDS.
+- Los contadores muestran fichas con acceso al portal, propuestas de cambios y bajas, no datos de cuotas. El historial de la ficha muestra los últimos 30 movimientos sin incluir descargas.

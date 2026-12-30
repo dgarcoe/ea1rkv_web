@@ -1,0 +1,45 @@
+{% if managing %}<a href="{% url 'portal_section' 'board' %}">← {{ t.board }}</a>{% endif %}
+<header class="p-banner">
+<small>EA1RKV &nbsp; / &nbsp; #{{ record.number }} · {{ status }}</small>
+<h2>{{ record.name }}</h2>
+<strong>{{ record.callsign|default:record.identity.username }}</strong> · {{ record.identity.email }}
+<div>{{ t.since }}: {{ record.admitted }}{% if record.departed %} · {{ t.left }}: {{ record.departed }}{% endif %}</div>
+</header>
+{% if request.GET.ok %}<p role="status" class="alert alert-success">{{ t.saved }}</p>{% endif %}
+{% if pending %}
+<article class="card p-4 border-warning">
+<h3>{{ t.requested }}</h3>
+{% for label,old,new in changes %}<p><strong>{{ label }}</strong><br>{{ old|default:"—" }} → {{ new|default:"—" }}</p>{% endfor %}
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ pending.requested.isoformat }}">
+{% if not managing %}<button class="btn btn-outline-secondary" name="operation" value="cancel">{{ t.cancel }}</button>
+{% elif record.identity_id != member.pk %}
+<button class="btn btn-club" name="operation" value="approve">{{ t.approve_change }}</button>
+<button class="btn btn-outline-danger" name="operation" value="reject">{{ t.reject }}</button>{% endif %}</form>
+</article>{% endif %}
+{% if not record.departed %}
+<article class="card p-4"><h3>{{ t.contact }}</h3>
+<form method="post">{% csrf_token %}{{ contact.as_p }}<button name="operation" value="contact" class="btn btn-club">{{ t.save }}</button></form></article>
+{% if personal and not pending %}
+<details class="card p-4" {% if personal.errors %}open{% endif %}><summary>{{ t.personal }}</summary>
+{% if not managing %}<p>{{ t.review_note }}</p>{% endif %}
+<form method="post">{% csrf_token %}{{ personal.as_p }}<button name="operation" value="personal" class="btn btn-club">{% if managing %}{{ t.save }}{% else %}{{ t.request }}{% endif %}</button></form></details>
+{% endif %}
+{% if permissions %}
+<article class="card p-4"><h3>{{ t.permissions }}</h3><p>{{ t.optional }}</p>
+<form method="post">{% csrf_token %}{% for field in permissions %}<label class="d-block mb-3">{{ field }} {{ field.label }}</label>{% endfor %}
+<button class="btn btn-club" name="operation" value="permissions">{{ t.save }}</button></form></article>
+{% else %}
+<article class="card p-4"><h3>{{ t.permissions }}</h3>
+{{ t.photo }}: {% if record.image_consent %}{{ t.yes }}{% else %}{{ t.no }}{% endif %}<br>
+{{ t.listing }}: {% if record.directory_consent %}{{ t.yes }}{% else %}{{ t.no }}{% endif %}</article>
+{% endif %}{% endif %}
+<details class="card p-4"><summary>{{ t.history }}</summary>
+{% for event in history %}<div class="py-2 border-bottom"><strong>{{ event.label }}</strong> · {{ event.created }}{% if managing %} · {{ event.actor.username }}{% endif %}
+{% if event.fields %}<br>{{ event.fields|join:", " }}{% endif %}</div>{% empty %}{{ t.empty }}{% endfor %}</details>
+{% if managing and not protected %}
+<details class="card p-4"><summary>{% if record.departed %}{{ t.return }}{% else %}{{ t.leave }}{% endif %}</summary>
+{% if not record.departed %}<p>{{ t.warning }}</p>{% endif %}
+<form method="post">{% csrf_token %}<label>{{ t.confirm }}<input required name="confirm" pattern="{{ record.number }}" inputmode="numeric" class="form-control my-2"></label>
+{% if record.departed %}<button class="btn btn-club" name="operation" value="return">{{ t.return }}</button>
+{% else %}<button class="btn btn-outline-danger" name="operation" value="leave">{{ t.leave }}</button>{% endif %}</form></details>
+{% endif %}

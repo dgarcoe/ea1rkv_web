@@ -1,0 +1,5 @@
+<div class="p-tiles">
+<a href="{% url 'portal_section' 'board' %}?filter=active"><strong>{{ total }}</strong>{{ t.active }}</a>
+<a href="{% url 'portal_section' 'board' %}?filter=requested"><strong>{{ reviews }}</strong>{{ t.requested }}</a>
+<a href="{% url 'portal_section' 'board' %}?filter=left"><strong>{{ former }}</strong>{{ t.left }}</a>
+</div>
