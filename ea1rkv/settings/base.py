@@ -237,3 +237,11 @@ MEMBER_SCIM_TOKEN = os.getenv("MEMBER_SCIM_TOKEN", "").strip()
 
 BLOG_SCIM_ENABLED = os.getenv("BLOG_SCIM_ENABLED", "").lower() == "true"
 BLOG_SCIM_TOKEN = os.getenv("BLOG_SCIM_TOKEN", "").strip()
+
+CLUB_PORTAL = os.getenv("CLUB_PORTAL", "").lower() == "true"
+CLUB_BOARD_UIDS = set(os.getenv("CLUB_BOARD_UIDS", "").replace(",", " ").split())
+CLUB_LDAP_HOST = os.getenv("CLUB_LDAP_HOST", "")
+CLUB_LDAP_PORT = int(os.getenv("CLUB_LDAP_PORT", "636"))
+CLUB_LDAP_BASE = os.getenv("CLUB_LDAP_BASE", "")
+CLUB_LDAP_CA = os.getenv("CLUB_LDAP_CA") or None
+CLUB_PASSWORD_URL = os.getenv("CLUB_PASSWORD_URL", "")

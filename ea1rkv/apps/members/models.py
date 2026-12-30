@@ -203,3 +203,22 @@ class BlogIdentity(DirectoryIdentity):
                 models.functions.Lower("username"), "issuer", name="blog_directory_name"
             ),
         ]
+
+
+class ClubProfile(models.Model):
+    identity = models.OneToOneField(MemberIdentity, on_delete=models.PROTECT)
+    number = models.PositiveIntegerField(unique=True)
+    name = models.CharField(max_length=150)
+    callsign = models.CharField(max_length=32, blank=True)
+    phone = models.CharField(max_length=32, blank=True)
+    address = models.CharField(max_length=250, blank=True)
+    admitted = models.DateField(auto_now_add=True)
+    enabled = models.BooleanField(default=True)
+
+
+class PortalEvent(models.Model):
+    actor = models.ForeignKey(MemberIdentity, on_delete=models.PROTECT)
+    subject = models.ForeignKey(ClubProfile, on_delete=models.PROTECT)
+    action = models.CharField(max_length=32)
+    document_key = models.UUIDField(null=True)
+    created = models.DateTimeField(auto_now_add=True)

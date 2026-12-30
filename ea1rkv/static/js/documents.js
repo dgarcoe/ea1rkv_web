@@ -137,7 +137,21 @@
       }).catch(()=>{});
       a.replaceWith(card);
       if (ext === 'PDF') {
-        if (a.hasAttribute('data-private')) {
+        if (a.hasAttribute('data-portal')) {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.textContent = view;
+          btn.onclick = async () => {
+            btn.disabled = true;
+            try {
+              const res = await fetch(a.href, {cache:'no-store'});
+              if (res.redirected) return location.assign(res.url);
+              if (!res.ok || !res.headers.get('Content-Type')?.startsWith('application/pdf')) throw Error();
+              await open(title, null, await res.blob());
+            } catch { location.assign(a.href); }
+            finally { btn.disabled = false; }
+          };
+          actions.append(btn);
+        } else if (a.hasAttribute('data-private')) {
           const link = document.createElement('a');
           link.href = a.href + '?preview=1'; link.textContent = view;
           actions.append(link);

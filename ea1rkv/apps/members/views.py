@@ -30,6 +30,8 @@ def allowed(request):
 @never_cache
 @csrf_protect
 def documents_page(request, page):
+    if settings.CLUB_PORTAL:
+        return redirect("portal_section", section="documents")
     error = ""
     if request.method == "POST":
         if "logout" in request.POST:
@@ -77,7 +79,14 @@ def download(request, page_id, document_id):
     page = ClubDocumentsPage.objects.live().filter(pk=page_id).first()
     if page is None or not page.live_revision_id:
         raise Http404
-    if not allowed(request):
+    if settings.CLUB_PORTAL:
+        from .portal import current
+        member = current(request)
+        if not member or not hasattr(member, "clubprofile"):
+            return redirect("portal")
+        if not ClubDocumentsPage.objects.public().filter(pk=page_id).exists():
+            raise Http404
+    elif not allowed(request):
         return redirect(page.url)
     published = page.live_revision.as_object()
     document = next(
@@ -87,41 +96,47 @@ def download(request, page_id, document_id):
     if document is None:
         raise Http404
 
-    form = DownloadIdentificationForm(
-        request.POST or None,
-        initial={"email": request.session.get("club_documents_email", "")},
-    )
-    if request.method != "POST" or not form.is_valid():
-        response = render(
-            request,
-            "members/download_identification.html",
-            {
-                "page": page,
-                "document": document,
-                "form": form,
-                "privacy_notice": published.privacy_notice,
-            },
+    if not settings.CLUB_PORTAL:
+        form = DownloadIdentificationForm(
+            request.POST or None,
+            initial={"email": request.session.get("club_documents_email", "")},
         )
-        response["X-Robots-Tag"] = "noindex, nofollow"
-        return response
+        if request.method != "POST" or not form.is_valid():
+            response = render(
+                request,
+                "members/download_identification.html",
+                {
+                    "page": page,
+                    "document": document,
+                    "form": form,
+                    "privacy_notice": published.privacy_notice,
+                },
+            )
+            response["X-Robots-Tag"] = "noindex, nofollow"
+            return response
 
     try:
         private_file = document.file.open("rb")
     except (FileNotFoundError, OSError):
         raise Http404 from None
 
-    email = form.cleaned_data["email"]
-    contact, _created = MemberDownloadEmail.objects.get_or_create(
-        email=email,
-        defaults={"confirmed_member": True},
-    )
-    MemberDownloadEmail.objects.filter(pk=contact.pk).update(
-        confirmed_member=True,
-        last_download_at=timezone.now(),
-        download_count=F("download_count") + 1,
-        last_document=document.title,
-    )
-    request.session["club_documents_email"] = email
+    if settings.CLUB_PORTAL:
+        from .models import PortalEvent
+        PortalEvent.objects.create(actor=member, subject=member.clubprofile,
+                                   action="download", document_key=document_id)
+    else:
+        email = form.cleaned_data["email"]
+        contact, _created = MemberDownloadEmail.objects.get_or_create(
+            email=email,
+            defaults={"confirmed_member": True},
+        )
+        MemberDownloadEmail.objects.filter(pk=contact.pk).update(
+            confirmed_member=True,
+            last_download_at=timezone.now(),
+            download_count=F("download_count") + 1,
+            last_document=document.title,
+        )
+        request.session["club_documents_email"] = email
 
     filename = slugify(document.title) or "documento"
     filename += Path(document.file.name).suffix.lower()

@@ -1,4 +1,5 @@
 {% load wagtailcore_tags %}
 <ul class="club-menu">
     {% for menuitem in menuitems %}<li><a href="{% pageurl menuitem %}" {% if menuitem.active %}aria-current="{% if menuitem.pk == calling_page.pk %}page{% else %}true{% endif %}"{% endif %}>{{ menuitem.title }}</a></li>{% endfor %}
+    {% if portal_label %}<li><a href="{% url 'portal' %}">{{ portal_label }}</a></li>{% endif %}
 </ul>

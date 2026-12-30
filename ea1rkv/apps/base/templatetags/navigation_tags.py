@@ -54,6 +54,14 @@ def main_menu(context, parent=None, calling_page=None):
             str(item.translation_key),
         ))
 
+    from django.conf import settings
+    portal_label = ""
+    if settings.CLUB_PORTAL:
+        from ea1rkv.apps.members.models import ClubDocumentsPage
+        from ea1rkv.apps.members.portal_labels import labels
+        portal_label = labels()["title"]
+        menuitems = [item for item in menuitems if item.specific_class != ClubDocumentsPage]
+
     for menuitem in menuitems:
         menuitem.active = (
             isinstance(calling_page, Page)
@@ -62,7 +70,7 @@ def main_menu(context, parent=None, calling_page=None):
 
     return {
         "calling_page": calling_page,
-        "menuitems": menuitems,
+        "menuitems": menuitems, "portal_label": portal_label,
         "request": context["request"],
     }
 
@@ -103,6 +111,11 @@ def language_switcher(context):
         if target:
             with override(code):
                 url = target.get_url(context["request"])
+        elif getattr(context["request"].resolver_match, "url_name", "") in ("portal", "portal_section"):
+            from django.urls import reverse
+            match = context["request"].resolver_match
+            with override(code):
+                url = reverse(match.url_name, kwargs=match.kwargs)
         elif not page and getattr(context.get("request"), "resolver_match", None) and context["request"].resolver_match.url_name in ("membership_apply", "membership_thanks"):
             from django.urls import reverse
             with override(code):
