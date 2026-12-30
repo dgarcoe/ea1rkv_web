@@ -245,3 +245,12 @@ CLUB_LDAP_PORT = int(os.getenv("CLUB_LDAP_PORT", "636"))
 CLUB_LDAP_BASE = os.getenv("CLUB_LDAP_BASE", "")
 CLUB_LDAP_CA = os.getenv("CLUB_LDAP_CA") or None
 CLUB_PASSWORD_URL = os.getenv("CLUB_PASSWORD_URL", "")
+
+CLUB_DIRECTORY_ENABLED = os.getenv("CLUB_DIRECTORY_ENABLED", "").lower() == "true"
+CLUB_DIRECTORY_URL = os.getenv("CLUB_DIRECTORY_URL", "").strip().rstrip("/")
+CLUB_DIRECTORY_TOKEN = os.getenv("CLUB_DIRECTORY_TOKEN", "").strip()
+CLUB_ACTIVATION_URL = os.getenv("CLUB_ACTIVATION_URL", "").strip()
+CLUB_DIRECTORY_GROUPS = {
+    key: os.getenv("CLUB_GROUP_" + key.upper(), "").strip()
+    for key in ("member", "writer", "editor", "operator")
+}

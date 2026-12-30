@@ -222,3 +222,11 @@ class PortalEvent(models.Model):
     action = models.CharField(max_length=32)
     document_key = models.UUIDField(null=True)
     created = models.DateTimeField(auto_now_add=True)
+
+
+class DirectoryEvent(models.Model):
+    actor = models.ForeignKey(MemberIdentity, on_delete=models.PROTECT)
+    target_uid = models.CharField(max_length=64, blank=True)
+    action = models.CharField(max_length=32)
+    result = models.CharField(max_length=16, default="pending")
+    created = models.DateTimeField(auto_now_add=True)

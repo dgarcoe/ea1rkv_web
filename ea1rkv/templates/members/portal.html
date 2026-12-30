@@ -19,11 +19,14 @@
 <a class="list-group-item" href="{% url 'portal_section' 'documents' %}">{{ t.documents }}</a>
 {% endif %}
 {% if password_url %}<a class="list-group-item" href="{{ password_url }}">{{ t.security }} ↗</a>{% endif %}
-{% if board %}<a class="list-group-item fw-bold" href="{% url 'portal_section' 'board' %}">{{ t.board }}</a>{% endif %}
+{% if board %}<a class="list-group-item fw-bold" href="{% url 'portal_section' 'board' %}">{{ t.board }}</a>
+{% if directory_enabled %}<a class="list-group-item" href="{% url 'portal_section' 'directory' %}">{{ t.directory }}</a>{% endif %}{% endif %}
 </div>
 <form method="post" class="mt-3">{% csrf_token %}<button name="logout" class="btn btn-outline-secondary">{{ t.logout }}</button></form></nav>
 <div class="col-lg-9">
-{% if section == "board" %}
+{% if section == "directory" %}
+{% include "members/directory.html" %}
+{% elif section == "board" %}
 <h2>{{ t.board }}</h2>
 <details class="card p-3 mb-3" {% if form.errors %}open{% endif %}><summary>{{ t.add }}</summary>
 <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-club">{{ t.add }}</button></form></details>

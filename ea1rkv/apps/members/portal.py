@@ -88,6 +88,7 @@ def signin(request):
 def signout(request):
     for key in ("portal_id", "portal_version", "portal_until", "club_documents", "club_documents_email"):
         request.session.pop(key, None)
+    request.session.pop("directory_result", None)
     request.session.cycle_key()
 
 
@@ -127,7 +128,7 @@ def toggle(actor, pk):
 def dispatch(request, section):
     from .portal_labels import labels
 
-    if section not in ("home", "profile", "documents", "board"):
+    if section not in ("home", "profile", "documents", "board", "directory"):
         raise Http404
     post = request.method == "POST"
     data = request.POST if post else None
@@ -146,7 +147,15 @@ def dispatch(request, section):
     profile = getattr(member, "clubprofile", None)
     board = member.uid in settings.CLUB_BOARD_UIDS
     ctx.update(member=member, profile=profile, board=board)
-    if section == "board":
+    ctx["directory_enabled"] = settings.CLUB_DIRECTORY_ENABLED
+    if section == "directory":
+        if not board or not settings.CLUB_DIRECTORY_ENABLED:
+            return HttpResponseForbidden()
+        from .directory import directory
+        response = directory(request, member, ctx)
+        if response is not None:
+            return response
+    elif section == "board":
         if not board:
             return HttpResponseForbidden()
         if post and "toggle" in data:
